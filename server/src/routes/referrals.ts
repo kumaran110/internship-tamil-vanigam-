@@ -1,7 +1,7 @@
 import { Router, Request, Response } from 'express';
 import { z } from 'zod';
 import { getDb, runInTransaction } from '../db/connection.js';
-import { requireAuth, requireMinRole } from '../middleware/auth.js';
+import { requireAuth, requireMinRole, requireVerifiedEmail } from '../middleware/auth.js';
 import { validateBody } from '../middleware/validate.js';
 import { writeAuditLog } from '../middleware/audit.js';
 import { generateId, generateReferralCode, sanitizeText } from '../utils/security.js';
@@ -156,7 +156,7 @@ router.get('/:id', requireAuth, (req: Request, res: Response) => {
 });
 
 // Submit a new referral
-router.post('/', requireAuth, requireMinRole('member'), validateBody(createReferralSchema), (req: Request, res: Response) => {
+router.post('/', requireAuth, requireVerifiedEmail, requireMinRole('member'), validateBody(createReferralSchema), (req: Request, res: Response) => {
   const db = getDb();
   const { to_user_id, prospect_name, prospect_company, prospect_email, prospect_phone, referral_type, estimated_value, notes, referral_date } = req.body;
 

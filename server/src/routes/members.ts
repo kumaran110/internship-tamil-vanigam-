@@ -1,12 +1,20 @@
 import { Router, Request, Response } from 'express';
 import multer from 'multer';
+import fs from 'node:fs';
 import path from 'node:path';
 import { z } from 'zod';
 import { getDb } from '../db/connection.js';
 import { config } from '../config.js';
 import { requireAuth } from '../middleware/auth.js';
 import { validateBody } from '../middleware/validate.js';
-import { calculateProfileCompletion, generateId, sanitizeText } from '../utils/security.js';
+import { writeAuditLog } from '../middleware/audit.js';
+import {
+  calculateProfileCompletion,
+  generateId,
+  normalizeSafeUrl,
+  sanitizeText,
+  verifyImageMagicBytes,
+} from '../utils/security.js';
 
 const router = Router();
 
@@ -229,8 +237,8 @@ router.patch('/me/profile', requireAuth, validateBody(profileUpdateSchema), (req
     contact_phone: req.body.contact_phone !== undefined ? sanitizeText(req.body.contact_phone, 40) : current?.contact_phone,
     share_contact_publicly:
       req.body.share_contact_publicly !== undefined ? (req.body.share_contact_publicly ? 1 : 0) : current?.share_contact_publicly || 0,
-    website: req.body.website !== undefined ? sanitizeText(req.body.website, 250) : current?.website,
-    linkedin_url: req.body.linkedin_url !== undefined ? sanitizeText(req.body.linkedin_url, 250) : current?.linkedin_url,
+    website: req.body.website !== undefined ? normalizeSafeUrl(req.body.website) : current?.website,
+    linkedin_url: req.body.linkedin_url !== undefined ? normalizeSafeUrl(req.body.linkedin_url) : current?.linkedin_url,
     skills: req.body.skills !== undefined ? sanitizeText(req.body.skills, 500) : current?.skills,
     business_requirements:
       req.body.business_requirements !== undefined ? sanitizeText(req.body.business_requirements, 1000) : current?.business_requirements,
@@ -305,6 +313,20 @@ router.patch('/me/profile', requireAuth, validateBody(profileUpdateSchema), (req
 router.post('/me/avatar', requireAuth, upload.single('avatar'), (req: Request, res: Response) => {
   if (!req.file) {
     res.status(400).json({ error: 'Please select an image file to upload.' });
+    return;
+  }
+  const fileBuf = fs.readFileSync(req.file.path);
+  const detectedType = verifyImageMagicBytes(fileBuf);
+  if (!detectedType) {
+    fs.unlinkSync(req.file.path);
+    writeAuditLog({
+      actorUserId: req.user!.id,
+      action: 'INVALID_UPLOAD_REJECTED',
+      entityType: 'security',
+      metadata: { originalname: req.file.originalname, mimetype: req.file.mimetype },
+      ipAddress: req.ip,
+    });
+    res.status(400).json({ error: 'Uploaded file failed image signature verification. Only genuine PNG, JPEG, or WebP images are accepted.' });
     return;
   }
   const avatarUrl = `/uploads/${req.file.filename}`;

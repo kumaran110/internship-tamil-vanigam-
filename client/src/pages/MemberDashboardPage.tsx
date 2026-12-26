@@ -9,9 +9,12 @@ import {
   Handshake,
   History,
   LayoutDashboard,
+  Lock,
   MessageSquare,
   Plus,
   Send,
+  ShieldCheck,
+  Trash2,
   TrendingUp,
   Upload,
   User,
@@ -35,8 +38,9 @@ import { useAuth } from '../lib/auth';
 import { formatDate, formatDateTime, formatINR, getInitials, REFERRAL_STATUS_META } from '../lib/format';
 import type { Industry, MemberSummary, MembershipPlan, NotificationItem, Referral, ReferralStatus } from '../types';
 import { AlertBanner, EmptyState, LoadingBlock, Modal, StatusBadge } from '../components/ui';
+import { PasswordStrength, evaluatePassword } from '../components/PasswordStrength';
 
-type Tab = 'overview' | 'referrals' | 'connections' | 'messages' | 'meetings' | 'profile' | 'membership' | 'notifications';
+type Tab = 'overview' | 'referrals' | 'connections' | 'messages' | 'meetings' | 'profile' | 'membership' | 'security' | 'notifications';
 
 const TABS: Array<{ id: Tab; label: string; icon: React.ReactNode }> = [
   { id: 'overview', label: 'Overview', icon: <LayoutDashboard className="h-4 w-4" /> },
@@ -46,6 +50,7 @@ const TABS: Array<{ id: Tab; label: string; icon: React.ReactNode }> = [
   { id: 'meetings', label: 'Meetings', icon: <CalendarDays className="h-4 w-4" /> },
   { id: 'profile', label: 'Profile', icon: <User className="h-4 w-4" /> },
   { id: 'membership', label: 'Membership', icon: <CreditCard className="h-4 w-4" /> },
+  { id: 'security', label: 'Security', icon: <ShieldCheck className="h-4 w-4" /> },
   { id: 'notifications', label: 'Notifications', icon: <Bell className="h-4 w-4" /> },
 ];
 
@@ -107,6 +112,11 @@ export const MemberDashboardPage: React.FC = () => {
   // Manual payment confirmation modal
   const [payForm, setPayForm] = useState({ plan_id: '', method: 'bank_transfer', reference_no: '', explicit_confirmation: false });
 
+  // Security & sessions state
+  const [sessions, setSessions] = useState<any[]>([]);
+  const [secEvents, setSecEvents] = useState<any[]>([]);
+  const [pwForm, setPwForm] = useState({ current_password: '', new_password: '' });
+
   const isLeaderOrAdmin = user && ['chapter_leader', 'regional_admin', 'super_admin'].includes(user.role);
   const canSubmitReferral = user && ['member', 'chapter_leader', 'regional_admin', 'super_admin'].includes(user.role);
 
@@ -157,6 +167,13 @@ export const MemberDashboardPage: React.FC = () => {
       } else if (activeTab === 'membership') {
         const res = await api<any>('/api/membership/my');
         setMembershipData(res);
+      } else if (activeTab === 'security') {
+        const [sessRes, evRes] = await Promise.all([
+          api<{ sessions: any[] }>('/api/auth/sessions'),
+          api<{ events: any[] }>('/api/auth/security-events'),
+        ]);
+        setSessions(sessRes.sessions);
+        setSecEvents(evRes.events);
       } else if (activeTab === 'notifications') {
         const res = await api<{ notifications: NotificationItem[] }>('/api/notifications');
         setNotifications(res.notifications);
@@ -972,6 +989,152 @@ export const MemberDashboardPage: React.FC = () => {
                           <p className="text-slate-500 font-mono">{p.reference_no}</p>
                         </div>
                         <StatusBadge>{p.status.replace('_', ' ')}</StatusBadge>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* SECURITY TAB */}
+        {tab === 'security' && (
+          <div className="grid gap-6 lg:grid-cols-2">
+            <div className="space-y-6">
+              <div className="card p-6">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <h2 className="text-base font-bold text-navy">Email Verification</h2>
+                    <p className="mt-1 text-xs text-slate-600">{user?.email}</p>
+                  </div>
+                  <StatusBadge
+                    className={
+                      user?.email_verified
+                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                        : 'bg-amber-50 text-amber-800 border-amber-200'
+                    }
+                  >
+                    {user?.email_verified ? 'Verified' : 'Unverified'}
+                  </StatusBadge>
+                </div>
+                {!user?.email_verified && (
+                  <Link to="/verify-email" className="btn-gold mt-4 text-xs">
+                    Verify Email with Code or Link
+                  </Link>
+                )}
+              </div>
+
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  if (!evaluatePassword(pwForm.new_password).isStrong) {
+                    setFeedback({ type: 'error', message: 'New password must meet all strength requirements.' });
+                    return;
+                  }
+                  try {
+                    const res = await api<{ message: string }>('/api/auth/change-password', {
+                      method: 'POST',
+                      body: JSON.stringify(pwForm),
+                    });
+                    setPwForm({ current_password: '', new_password: '' });
+                    setFeedback({ type: 'success', message: res.message });
+                    loadTabData('security');
+                  } catch (err: any) {
+                    setFeedback({ type: 'error', message: err.message });
+                  }
+                }}
+                className="card space-y-4 p-6"
+              >
+                <div className="flex items-center gap-2">
+                  <Lock className="h-4 w-4 text-brand-blue" />
+                  <h2 className="text-base font-bold text-navy">Change Password</h2>
+                </div>
+                <div>
+                  <label className="label-field">Current Password</label>
+                  <input
+                    required
+                    type="password"
+                    className="input-field"
+                    value={pwForm.current_password}
+                    onChange={(e) => setPwForm({ ...pwForm, current_password: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <label className="label-field">New Password</label>
+                  <input
+                    required
+                    type="password"
+                    className="input-field"
+                    value={pwForm.new_password}
+                    onChange={(e) => setPwForm({ ...pwForm, new_password: e.target.value })}
+                  />
+                  <PasswordStrength password={pwForm.new_password} />
+                </div>
+                <button type="submit" className="btn-primary w-full text-xs">
+                  Update Password & Sign Out Other Devices
+                </button>
+              </form>
+            </div>
+
+            <div className="space-y-6">
+              <div className="card overflow-hidden">
+                <div className="flex items-center justify-between border-b border-surface-border px-5 py-4">
+                  <h2 className="text-base font-bold text-navy">Active Sessions ({sessions.length})</h2>
+                  <button
+                    onClick={async () => {
+                      await api('/api/auth/logout-all', { method: 'POST' });
+                      window.location.href = '/login';
+                    }}
+                    className="btn-secondary text-xs text-rose-700"
+                  >
+                    Sign Out All
+                  </button>
+                </div>
+                <div className="divide-y divide-surface-border">
+                  {sessions.map((s) => (
+                    <div key={s.id} className="flex items-start justify-between gap-3 px-5 py-3.5 text-xs">
+                      <div className="min-w-0">
+                        <p className="font-semibold text-navy truncate">
+                          {s.user_agent || 'Web Browser'}{' '}
+                          {s.is_current && (
+                            <span className="ml-1 rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700">
+                              Current
+                            </span>
+                          )}
+                        </p>
+                        <p className="text-slate-500">IP: {s.ip_address || 'Unknown'} · {formatDateTime(s.created_at)}</p>
+                      </div>
+                      {!s.is_current && (
+                        <button
+                          onClick={async () => {
+                            await api(`/api/auth/sessions/${s.id}`, { method: 'DELETE' });
+                            setFeedback({ type: 'success', message: 'Device session revoked.' });
+                            loadTabData('security');
+                          }}
+                          className="rounded p-1.5 text-rose-600 hover:bg-rose-50"
+                          title="Revoke session"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="card overflow-hidden">
+                <div className="border-b border-surface-border px-5 py-4">
+                  <h2 className="text-base font-bold text-navy">Recent Security Activity</h2>
+                </div>
+                <div className="divide-y divide-surface-border max-h-64 overflow-y-auto">
+                  {secEvents.length === 0 ? (
+                    <p className="p-5 text-xs text-slate-500">No recorded events yet.</p>
+                  ) : (
+                    secEvents.map((ev) => (
+                      <div key={ev.id} className="flex items-center justify-between gap-2 px-5 py-3 text-xs">
+                        <span className="font-mono font-semibold text-navy">{ev.action}</span>
+                        <span className="text-slate-400">{formatDateTime(ev.created_at)}</span>
                       </div>
                     ))
                   )}

@@ -1,7 +1,7 @@
 import { Router, Request, Response } from 'express';
 import { z } from 'zod';
 import { getDb } from '../db/connection.js';
-import { requireAuth } from '../middleware/auth.js';
+import { requireAuth, requireVerifiedEmail } from '../middleware/auth.js';
 import { validateBody } from '../middleware/validate.js';
 import { generateId, sanitizeText } from '../utils/security.js';
 import { notifyUser } from '../utils/notifications.js';
@@ -45,7 +45,7 @@ const requestSchema = z.object({
   share_contact: z.boolean().default(false),
 });
 
-router.post('/', requireAuth, validateBody(requestSchema), (req: Request, res: Response) => {
+router.post('/', requireAuth, requireVerifiedEmail, validateBody(requestSchema), (req: Request, res: Response) => {
   const { recipient_id, connection_type, message, share_contact } = req.body;
   if (recipient_id === req.user!.id) {
     res.status(400).json({ error: 'Cannot connect with yourself.' });
@@ -178,7 +178,7 @@ const messageSchema = z.object({
   body: z.string().min(1).max(3000),
 });
 
-router.post('/messages', requireAuth, validateBody(messageSchema), (req: Request, res: Response) => {
+router.post('/messages', requireAuth, requireVerifiedEmail, validateBody(messageSchema), (req: Request, res: Response) => {
   const { recipient_id, subject, body } = req.body;
   if (recipient_id === req.user!.id) {
     res.status(400).json({ error: 'Cannot message yourself.' });

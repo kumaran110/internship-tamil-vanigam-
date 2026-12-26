@@ -716,22 +716,28 @@ export const AdminDashboardPage: React.FC = () => {
                     <h2 className="text-base font-bold text-navy">Email Outbox (Local Dev Queue / SMTP Log)</h2>
                     <p className="text-xs text-slate-500">Verification links, password resets, and referral notifications are logged here when SMTP is unconfigured.</p>
                   </div>
-                  <div className="divide-y divide-surface-border">
-                    {emails.length === 0 ? (
-                      <p className="p-6 text-xs text-slate-500">No emails queued yet.</p>
-                    ) : (
-                      emails.map((em) => (
-                        <div key={em.id} className="p-4 text-xs">
-                          <div className="flex items-center justify-between">
-                            <span className="font-bold text-navy">{em.subject}</span>
-                            <StatusBadge>{em.status}</StatusBadge>
+                    <div className="divide-y divide-surface-border">
+                      {emails.length === 0 ? (
+                        <p className="p-6 text-xs text-slate-500">No emails queued yet.</p>
+                      ) : (
+                        emails.map((em) => (
+                          <div key={em.id} className="p-4 text-xs">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="font-bold text-navy">{em.subject}</span>
+                              <div className="flex items-center gap-1.5">
+                                <StatusBadge className="bg-slate-100 text-slate-600 border-slate-200">{em.provider || 'local_outbox'}</StatusBadge>
+                                <StatusBadge className={em.status === 'sent' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : em.status === 'failed' ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-amber-50 text-amber-800 border-amber-200'}>
+                                  {em.status}
+                                </StatusBadge>
+                              </div>
+                            </div>
+                            <p className="text-slate-500">To: {em.to_email} · {formatDateTime(em.sent_at || em.created_at)}</p>
+                            {em.error_message && <p className="mt-1 text-rose-600 font-medium">Error: {em.error_message}</p>}
+                            <pre className="mt-2 whitespace-pre-wrap rounded-lg bg-surface-light p-3 font-sans text-slate-700">{em.body_text}</pre>
                           </div>
-                          <p className="text-slate-500">To: {em.to_email} · {formatDateTime(em.created_at)}</p>
-                          <pre className="mt-2 whitespace-pre-wrap rounded-lg bg-surface-light p-3 font-sans text-slate-700">{em.body_text}</pre>
-                        </div>
-                      ))
-                    )}
-                  </div>
+                        ))
+                      )}
+                    </div>
                 </div>
               )}
 

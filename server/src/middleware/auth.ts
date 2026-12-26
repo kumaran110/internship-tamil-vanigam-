@@ -2,6 +2,7 @@ import { Request, Response, NextFunction } from 'express';
 import { getDb } from '../db/connection.js';
 import { config } from '../config.js';
 import { hashToken } from '../utils/security.js';
+import { writeAuditLog } from './audit.js';
 
 export type RoleName = 'visitor' | 'member' | 'chapter_leader' | 'regional_admin' | 'super_admin';
 
@@ -18,6 +19,7 @@ export interface AuthUser {
   chapter_id: string | null;
   chapter_name: string | null;
   avatar_url: string | null;
+  password_changed_at?: string | null;
 }
 
 declare global {
@@ -25,6 +27,7 @@ declare global {
     interface Request {
       user?: AuthUser;
       sessionId?: string;
+      authViaCookie?: boolean;
     }
   }
 }
@@ -37,19 +40,68 @@ export const ROLE_RANK: Record<RoleName, number> = {
   super_admin: 5,
 };
 
-function extractToken(req: Request): string | null {
-  const cookieToken = req.cookies?.[config.sessionCookieName];
-  if (typeof cookieToken === 'string' && cookieToken.length > 0) return cookieToken;
+function extractToken(req: Request): { token: string | null; viaCookie: boolean } {
   const authHeader = req.headers.authorization;
   if (authHeader && authHeader.startsWith('Bearer ')) {
-    return authHeader.slice(7).trim();
+    const t = authHeader.slice(7).trim();
+    if (t.length > 0) return { token: t, viaCookie: false };
   }
-  return null;
+  const cookieToken = req.cookies?.[config.sessionCookieName];
+  if (typeof cookieToken === 'string' && cookieToken.length > 0) {
+    return { token: cookieToken, viaCookie: true };
+  }
+  return { token: null, viaCookie: false };
+}
+
+function isAllowedOrigin(origin: string): boolean {
+  const clean = origin.replace(/\/+$/, '');
+  if (config.corsOrigins.includes(clean)) return true;
+  if (config.allowVercelPreviews && /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(clean)) {
+    return true;
+  }
+  return false;
+}
+
+/**
+ * CSRF defense for cookie-authenticated state-changing requests.
+ * Rejects requests whose Origin/Referer does not match our allowed origins.
+ */
+export function csrfOriginCheck(req: Request, res: Response, next: NextFunction): void {
+  const safeMethods = ['GET', 'HEAD', 'OPTIONS'];
+  if (safeMethods.includes(req.method)) return next();
+  if (!req.authViaCookie) return next();
+
+  const origin = req.headers.origin;
+  const referer = req.headers.referer;
+  if (origin && !isAllowedOrigin(String(origin))) {
+    writeAuditLog({
+      actorUserId: req.user?.id || null,
+      action: 'CSRF_BLOCKED',
+      entityType: 'security',
+      metadata: { origin, path: req.path },
+      ipAddress: req.ip,
+    });
+    res.status(403).json({ error: 'Cross-site request blocked.' });
+    return;
+  }
+  if (!origin && referer) {
+    try {
+      const refOrigin = new URL(String(referer)).origin;
+      if (!isAllowedOrigin(refOrigin)) {
+        res.status(403).json({ error: 'Cross-site request blocked.' });
+        return;
+      }
+    } catch {
+      res.status(403).json({ error: 'Invalid referer header.' });
+      return;
+    }
+  }
+  next();
 }
 
 export function attachUser(req: Request, _res: Response, next: NextFunction): void {
   try {
-    const token = extractToken(req);
+    const { token, viaCookie } = extractToken(req);
     if (!token) return next();
 
     const db = getDb();
@@ -68,6 +120,7 @@ export function attachUser(req: Request, _res: Response, next: NextFunction): vo
            u.email_verified,
            u.is_active,
            u.is_demo,
+           u.password_changed_at,
            mp.avatar_url,
            cm.chapter_id,
            c.name AS chapter_name
@@ -91,6 +144,7 @@ export function attachUser(req: Request, _res: Response, next: NextFunction): vo
     }
 
     req.sessionId = String(row.session_id);
+    req.authViaCookie = viaCookie;
     req.user = {
       id: String(row.id),
       email: String(row.email),
@@ -104,6 +158,7 @@ export function attachUser(req: Request, _res: Response, next: NextFunction): vo
       chapter_id: row.chapter_id ? String(row.chapter_id) : null,
       chapter_name: row.chapter_name ? String(row.chapter_name) : null,
       avatar_url: row.avatar_url ? String(row.avatar_url) : null,
+      password_changed_at: row.password_changed_at ? String(row.password_changed_at) : null,
     };
     next();
   } catch (err) {
@@ -114,6 +169,21 @@ export function attachUser(req: Request, _res: Response, next: NextFunction): vo
 export function requireAuth(req: Request, res: Response, next: NextFunction): void {
   if (!req.user) {
     res.status(401).json({ error: 'Authentication required. Please sign in.' });
+    return;
+  }
+  next();
+}
+
+export function requireVerifiedEmail(req: Request, res: Response, next: NextFunction): void {
+  if (!req.user) {
+    res.status(401).json({ error: 'Authentication required.' });
+    return;
+  }
+  if (!req.user.email_verified) {
+    res.status(403).json({
+      error: 'Please verify your email address before performing this action.',
+      code: 'EMAIL_NOT_VERIFIED',
+    });
     return;
   }
   next();

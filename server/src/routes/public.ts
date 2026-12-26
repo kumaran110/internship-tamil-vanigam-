@@ -2,6 +2,7 @@ import { Router, Request, Response } from 'express';
 import { z } from 'zod';
 import { getDb } from '../db/connection.js';
 import { validateBody } from '../middleware/validate.js';
+import { contactLimiter } from '../middleware/rateLimit.js';
 import { generateId, sanitizeText } from '../utils/security.js';
 import { queueEmail } from '../utils/email.js';
 
@@ -95,7 +96,7 @@ const contactSchema = z.object({
   message: z.string().min(10).max(2000),
 });
 
-router.post('/contact', validateBody(contactSchema), (req: Request, res: Response) => {
+router.post('/contact', contactLimiter, validateBody(contactSchema), (req: Request, res: Response) => {
   const { name, email, phone, company, subject, message } = req.body;
   const db = getDb();
   const id = generateId();

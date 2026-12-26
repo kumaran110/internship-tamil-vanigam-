@@ -214,13 +214,13 @@ export const MemberProfilePage: React.FC = () => {
                 </div>
               )}
               <div className="mt-4 flex flex-col gap-2">
-                {member.website && (
-                  <a href={member.website} target="_blank" rel="noreferrer" className="btn-secondary justify-start text-xs">
+                {member.website && /^https?:\/\//i.test(member.website) && (
+                  <a href={member.website} target="_blank" rel="noopener noreferrer" className="btn-secondary justify-start text-xs">
                     <Globe className="h-4 w-4 text-brand-blue" /> Visit Website
                   </a>
                 )}
-                {member.linkedin_url && (
-                  <a href={member.linkedin_url} target="_blank" rel="noreferrer" className="btn-secondary justify-start text-xs">
+                {member.linkedin_url && /^https?:\/\//i.test(member.linkedin_url) && (
+                  <a href={member.linkedin_url} target="_blank" rel="noopener noreferrer" className="btn-secondary justify-start text-xs">
                     <Linkedin className="h-4 w-4 text-brand-blue" /> LinkedIn Profile
                   </a>
                 )}

@@ -20,9 +20,15 @@ export function initSchema(): void {
       role_id INTEGER NOT NULL REFERENCES roles(id),
       email_verified INTEGER NOT NULL DEFAULT 0,
       email_verify_token_hash TEXT,
+      email_verify_otp_hash TEXT,
+      verify_otp_attempts INTEGER NOT NULL DEFAULT 0,
+      email_verify_last_sent_at TEXT,
       email_verify_expires_at TEXT,
       reset_token_hash TEXT,
       reset_expires_at TEXT,
+      failed_login_attempts INTEGER NOT NULL DEFAULT 0,
+      locked_until TEXT,
+      password_changed_at TEXT,
       is_active INTEGER NOT NULL DEFAULT 1,
       is_demo INTEGER NOT NULL DEFAULT 0,
       last_login_at TEXT,
@@ -316,6 +322,9 @@ export function initSchema(): void {
       subject TEXT NOT NULL,
       body_text TEXT NOT NULL,
       template TEXT,
+      provider TEXT DEFAULT 'local_outbox',
+      error_message TEXT,
+      sent_at TEXT,
       status TEXT NOT NULL DEFAULT 'queued_local' CHECK (status IN ('queued_local', 'sent', 'failed')),
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
@@ -399,4 +408,21 @@ export function initSchema(): void {
     );
     CREATE INDEX IF NOT EXISTS idx_audit_created ON audit_logs(created_at DESC);
   `);
+
+  // Safe idempotent migrations for existing SQLite databases
+  const ensureColumn = (table: string, column: string, definition: string) => {
+    const cols = db.prepare(`PRAGMA table_info(${table})`).all() as Array<{ name: string }>;
+    if (!cols.some((c) => c.name === column)) {
+      db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+    }
+  };
+  ensureColumn('users', 'email_verify_otp_hash', 'TEXT');
+  ensureColumn('users', 'verify_otp_attempts', 'INTEGER NOT NULL DEFAULT 0');
+  ensureColumn('users', 'email_verify_last_sent_at', 'TEXT');
+  ensureColumn('users', 'failed_login_attempts', 'INTEGER NOT NULL DEFAULT 0');
+  ensureColumn('users', 'locked_until', 'TEXT');
+  ensureColumn('users', 'password_changed_at', 'TEXT');
+  ensureColumn('email_outbox', 'provider', "TEXT DEFAULT 'local_outbox'");
+  ensureColumn('email_outbox', 'error_message', 'TEXT');
+  ensureColumn('email_outbox', 'sent_at', 'TEXT');
 }

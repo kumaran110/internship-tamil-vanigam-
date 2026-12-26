@@ -182,6 +182,14 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
         )}
       </header>
 
+      {user && !user.email_verified && (
+        <div className="bg-amber-50 border-b border-amber-200 px-4 py-2 text-center text-xs text-amber-900">
+          <span className="font-semibold">Action required:</span> Verify your email ({user.email}) to unlock referrals, connections, and messaging.{' '}
+          <Link to="/verify-email" className="font-bold text-brand-blue underline hover:text-navy">
+            Verify Now →
+          </Link>
+        </div>
+      )}
       <main className="flex-1">{children}</main>
 
       <footer className="bg-navy text-slate-300">

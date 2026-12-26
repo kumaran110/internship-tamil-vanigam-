@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../lib/api';
 import { AlertBanner } from '../components/ui';
+import { PasswordStrength, evaluatePassword } from '../components/PasswordStrength';
 
 export const ResetPasswordPage: React.FC = () => {
   const [params] = useSearchParams();
@@ -11,8 +12,14 @@ export const ResetPasswordPage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
+  const pwEval = evaluatePassword(password);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!pwEval.isStrong) {
+      setError('Password must meet all security requirements.');
+      return;
+    }
     setLoading(true);
     setError(null);
     try {
@@ -37,7 +44,7 @@ export const ResetPasswordPage: React.FC = () => {
             {error && <AlertBanner type="error" message={error} />}
             {done && (
               <div className="space-y-4">
-                <AlertBanner type="success" message="Your password has been updated. All old sessions were revoked." />
+                <AlertBanner type="success" message="Your password has been updated. All previous device sessions were revoked." />
                 <Link to="/login" className="btn-primary w-full">Sign In</Link>
               </div>
             )}
@@ -45,10 +52,11 @@ export const ResetPasswordPage: React.FC = () => {
           {!done && (
             <form onSubmit={handleSubmit} className="mt-4 space-y-4">
               <div>
-                <label className="label-field">New Password (min 8 characters)</label>
+                <label className="label-field">New Password</label>
                 <input required minLength={8} type="password" className="input-field" value={password} onChange={(e) => setPassword(e.target.value)} />
+                <PasswordStrength password={password} />
               </div>
-              <button type="submit" disabled={loading || !token} className="btn-primary w-full">
+              <button type="submit" disabled={loading || !token || !pwEval.isStrong} className="btn-primary w-full">
                 {loading ? 'Updating...' : 'Update Password'}
               </button>
             </form>

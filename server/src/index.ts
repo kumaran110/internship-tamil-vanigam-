@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 import { config } from './config.js';
 import { seedDatabase } from './db/seed.js';
-import { attachUser } from './middleware/auth.js';
+import { attachUser, csrfOriginCheck } from './middleware/auth.js';
 import { apiLimiter } from './middleware/rateLimit.js';
 
 import authRoutes from './routes/auth.js';
@@ -31,11 +31,26 @@ seedDatabase(false);
 
 const app = express();
 
+app.disable('x-powered-by');
 app.set('trust proxy', 1);
 
 app.use(
   helmet({
-    contentSecurityPolicy: false,
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'"],
+        styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+        fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
+        imgSrc: ["'self'", 'data:', 'blob:', 'https://*.tile.openstreetmap.org', 'https://*.onrender.com'],
+        connectSrc: ["'self'", ...config.corsOrigins, 'https://api.resend.com'],
+        frameAncestors: ["'none'"],
+        objectSrc: ["'none'"],
+      },
+    },
+    frameguard: { action: 'deny' },
+    referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+    hsts: config.nodeEnv === 'production' ? { maxAge: 31536000, includeSubDomains: true } : false,
     crossOriginResourcePolicy: { policy: 'cross-origin' },
   })
 );
@@ -51,12 +66,27 @@ app.use(
       callback(new Error(`Origin ${origin} not allowed by CORS policy.`));
     },
     credentials: true,
+    methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
   })
 );
 app.use(express.json({ limit: '1mb' }));
 app.use(cookieParser());
 app.use(attachUser);
+app.use('/api', (_req: Request, res: Response, next: NextFunction) => {
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  res.setHeader('Cache-Control', 'no-store');
+  next();
+});
+app.use('/api', csrfOriginCheck);
 app.use('/api', apiLimiter);
+
+// Security contact metadata (RFC 9116)
+app.get('/.well-known/security.txt', (_req: Request, res: Response) => {
+  res.type('text/plain').send(
+    `Contact: mailto:security@tamilvanigam.org\nPreferred-Languages: en, ta\nPolicy: ${config.appUrl}/contact\n`
+  );
+});
 
 // Uploaded avatars
 app.use('/uploads', express.static(config.uploadsDir));
