@@ -1,0 +1,63 @@
+@import "leaflet/dist/leaflet.css";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  body {
+    color: #252b36;
+    background-color: #ffffff;
+  }
+
+  h1, h2, h3, h4, h5 {
+    color: #101d35;
+    letter-spacing: -0.02em;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-brand-blue px-5 py-2.5 text-sm font-semibold text-white transition-all duration-150 hover:bg-brand-blue-dark focus:outline-none focus:ring-2 focus:ring-brand-blue/40 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-navy {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-navy px-5 py-2.5 text-sm font-semibold text-white transition-all duration-150 hover:bg-navy-600 focus:outline-none focus:ring-2 focus:ring-navy/30 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-gold {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-brand-gold px-5 py-2.5 text-sm font-semibold text-navy transition-all duration-150 hover:bg-brand-gold-dark hover:text-white focus:outline-none focus:ring-2 focus:ring-brand-gold/40 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-surface-border bg-white px-5 py-2.5 text-sm font-semibold text-navy transition-all duration-150 hover:border-navy/30 hover:bg-surface-light focus:outline-none focus:ring-2 focus:ring-navy/15 disabled:opacity-60;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-charcoal transition-colors hover:bg-surface-light hover:text-navy;
+  }
+  .input-field {
+    @apply w-full rounded-lg border border-surface-border bg-white px-3.5 py-2.5 text-sm text-charcoal placeholder:text-slate-400 transition-colors focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/15;
+  }
+  .label-field {
+    @apply mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-600;
+  }
+  .card {
+    @apply rounded-xl border border-surface-border bg-white shadow-card transition-all duration-200;
+  }
+  .card-hover {
+    @apply card hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-elevated;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Clean leaflet map marker styling */
+.tv-map-pin {
+  background: #101d35;
+  border: 2.5px solid #d9a441;
+  border-radius: 9999px;
+  box-shadow: 0 4px 10px rgba(16, 29, 53, 0.35);
+}

@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+server/node_modules/
+client/node_modules/
+
+# Build output
+dist/
+server/dist/
+client/dist/
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+server/.env
+client/.env
+
+# Local runtime data & uploads
+server/data/*.sqlite
+server/data/*.sqlite-wal
+server/data/*.sqlite-shm
+server/uploads/*
+!server/uploads/.gitkeep
+
+# Tooling & OS
+.vercel/
+.DS_Store
+Thumbs.db
+*.log

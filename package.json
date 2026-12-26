@@ -1,0 +1,18 @@
+{
+  "name": "tamil-vanigam",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tamil Vanigam — Enterprise Business Networking & Referral Platform",
+  "scripts": {
+    "dev": "concurrently -n server,client -c blue,gold \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "build": "npm --prefix server run build && npm --prefix client run build",
+    "start": "npm --prefix server start",
+    "seed": "npm --prefix server run seed",
+    "typecheck": "npm --prefix server run typecheck && npm --prefix client run typecheck"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
