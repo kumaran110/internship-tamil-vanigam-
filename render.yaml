@@ -4,7 +4,7 @@ services:
     runtime: node
     plan: free
     rootDir: server
-    buildCommand: npm install && npm run build
+    buildCommand: npm install --include=dev && npm run build
     startCommand: npm start
     healthCheckPath: /api/health
     autoDeploy: true
@@ -13,6 +13,8 @@ services:
         value: "24.13.0"
       - key: NODE_ENV
         value: production
+      - key: ALLOW_DEV_TOKENS
+        value: "false"
       - key: COOKIE_SECURE
         value: "true"
       - key: COOKIE_SAMESITE
@@ -20,6 +22,6 @@ services:
       - key: ALLOW_VERCEL_PREVIEWS
         value: "true"
       - key: APP_URL
-        sync: false
+        value: https://tamil-vanigam.vercel.app
       - key: CORS_ORIGINS
-        sync: false
+        value: https://tamil-vanigam.vercel.app
