@@ -7,6 +7,9 @@ export function getDb(): DatabaseSync {
   if (!instance) {
     instance = new DatabaseSync(config.dbPath);
     instance.exec('PRAGMA journal_mode = WAL;');
+    instance.exec('PRAGMA synchronous = NORMAL;');
+    instance.exec('PRAGMA temp_store = MEMORY;');
+    instance.exec('PRAGMA cache_size = -16000;');
     instance.exec('PRAGMA foreign_keys = ON;');
     instance.exec('PRAGMA busy_timeout = 5000;');
   }

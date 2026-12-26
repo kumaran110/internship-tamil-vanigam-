@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Bookmark, Building2, MapPin, Search, Sparkles } from 'lucide-react';
+import { Bookmark, Building2, CheckCircle2, MapPin, Search, Sparkles } from 'lucide-react';
 import { api, resolveAssetUrl } from '../lib/api';
+import { useLang } from '../lib/i18n';
 import { useAuth } from '../lib/auth';
 import { getInitials } from '../lib/format';
 import type { Chapter, Industry, MemberSummary } from '../types';
@@ -9,6 +10,7 @@ import { EmptyState, LoadingBlock, StatusBadge } from '../components/ui';
 
 export const DirectoryPage: React.FC = () => {
   const { user } = useAuth();
+  const { t } = useLang();
   const [searchParams] = useSearchParams();
   const [members, setMembers] = useState<MemberSummary[]>([]);
   const [matches, setMatches] = useState<any[]>([]);
@@ -72,7 +74,7 @@ export const DirectoryPage: React.FC = () => {
       <section className="bg-navy py-14 text-white">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand-gold">Business Directory</p>
-          <h1 className="mt-2 text-4xl font-extrabold text-white">Connect With Vetted Business Leaders</h1>
+          <h1 className="mt-2 text-4xl font-extrabold text-white">{t('directory_title')}</h1>
           <p className="mt-3 max-w-2xl text-slate-300">
             Search members by expertise, industry category, city, or chapter to spark trusted collaborations and referrals.
           </p>
@@ -215,7 +217,14 @@ export const DirectoryPage: React.FC = () => {
                       </div>
                     )}
                     <div className="min-w-0">
-                      <h3 className="truncate text-base font-bold text-navy">{m.full_name}</h3>
+                      <h3 className="flex items-center gap-1 truncate text-base font-bold text-navy">
+                        <span className="truncate">{m.full_name}</span>
+                        {(m.profile_completion ?? 0) >= 85 && (
+                          <span title="Verified Profile" className="shrink-0 text-emerald-600">
+                            <CheckCircle2 className="h-4 w-4" />
+                          </span>
+                        )}
+                      </h3>
                       <p className="truncate text-xs text-slate-500">{m.designation || 'Member'}</p>
                     </div>
                   </div>

@@ -163,6 +163,123 @@ router.get('/me/matches', requireAuth, (req: Request, res: Response) => {
   res.json({ matches: scored });
 });
 
+// Profile Check — detailed verification & completeness audit
+router.get('/me/profile-check', requireAuth, (req: Request, res: Response) => {
+  const db = getDb();
+  const row = db
+    .prepare(
+      `SELECT u.id, u.email, u.full_name, u.phone, u.email_verified, r.name AS role,
+              mp.avatar_url, mp.business_name, mp.designation, mp.bio, mp.services_offered,
+              mp.location_city, mp.contact_phone, mp.website, mp.linkedin_url,
+              mp.skills, mp.business_requirements, mp.networking_interests, mp.industry_id,
+              cm.chapter_id, c.name AS chapter_name
+       FROM users u
+       JOIN roles r ON r.id = u.role_id
+       LEFT JOIN member_profiles mp ON mp.user_id = u.id
+       LEFT JOIN chapter_members cm ON cm.user_id = u.id AND cm.status = 'active'
+       LEFT JOIN chapters c ON c.id = cm.chapter_id
+       WHERE u.id = ?`
+    )
+    .get(req.user!.id) as any;
+
+  const has = (v: unknown) => v !== null && v !== undefined && String(v).trim().length > 0;
+  const checks = [
+    {
+      key: 'email_verified',
+      label: 'Email address verified',
+      label_ta: 'மின்னஞ்சல் சரிபார்க்கப்பட்டது',
+      passed: Number(row?.email_verified) === 1,
+      weight: 15,
+      action_link: '/verify-email',
+      hint: 'Verify using the 6-digit OTP code or link sent to your inbox.',
+    },
+    {
+      key: 'identity',
+      label: 'Full name & business name',
+      label_ta: 'முழு பெயர் & வணிகப் பெயர்',
+      passed: has(row?.full_name) && has(row?.business_name),
+      weight: 10,
+      action_link: '/dashboard?tab=profile',
+      hint: 'Add your legal/full name and registered business name.',
+    },
+    {
+      key: 'photo',
+      label: 'Profile photo uploaded',
+      label_ta: 'சுயவிவரப் புகைப்படம்',
+      passed: has(row?.avatar_url),
+      weight: 10,
+      action_link: '/dashboard?tab=profile',
+      hint: 'Upload a professional PNG/JPEG/WebP headshot to build trust.',
+    },
+    {
+      key: 'category',
+      label: 'Industry category & designation',
+      label_ta: 'தொழில் பிரிவு & பதவி',
+      passed: has(row?.industry_id) && has(row?.designation),
+      weight: 15,
+      action_link: '/dashboard?tab=profile',
+      hint: 'Select your industry category and leadership role.',
+    },
+    {
+      key: 'description',
+      label: 'Business description & services',
+      label_ta: 'வணிக விவரம் & சேவைகள்',
+      passed: has(row?.bio) && has(row?.services_offered),
+      weight: 15,
+      action_link: '/dashboard?tab=profile',
+      hint: 'Explain what you offer so members know when to refer you.',
+    },
+    {
+      key: 'location_contact',
+      label: 'City location & phone number',
+      label_ta: 'நகரம் & தொலைபேசி எண்',
+      passed: has(row?.location_city) && (has(row?.contact_phone) || has(row?.phone)),
+      weight: 10,
+      action_link: '/dashboard?tab=profile',
+      hint: 'Add your city and preferred business phone number.',
+    },
+    {
+      key: 'presence',
+      label: 'Website & LinkedIn profile',
+      label_ta: 'இணையதளம் & LinkedIn சுயவிவரம்',
+      passed: has(row?.website) && has(row?.linkedin_url),
+      weight: 10,
+      action_link: '/dashboard?tab=profile',
+      hint: 'Link your verified website and LinkedIn URL.',
+    },
+    {
+      key: 'networking',
+      label: 'Skills, asks & networking interests',
+      label_ta: 'திறன்கள் & வணிக தேவைகள்',
+      passed: has(row?.skills) && has(row?.business_requirements) && has(row?.networking_interests),
+      weight: 10,
+      action_link: '/dashboard?tab=profile',
+      hint: 'Tell smart-matching what ideal clients you are seeking.',
+    },
+    {
+      key: 'chapter',
+      label: 'Active chapter seat assigned',
+      label_ta: 'கிளை உறுப்பினர் இடம்',
+      passed: has(row?.chapter_id),
+      weight: 5,
+      action_link: '/membership',
+      hint: 'Join a Tamil Vanigam chapter to lock your exclusive category seat.',
+    },
+  ];
+
+  const score = checks.reduce((sum, c) => sum + (c.passed ? c.weight : 0), 0);
+  const status = score >= 90 && checks[0].passed ? 'verified' : score >= 60 ? 'almost_ready' : 'needs_attention';
+  res.json({
+    score,
+    status,
+    verified_badge: status === 'verified',
+    passed_count: checks.filter((c) => c.passed).length,
+    total_count: checks.length,
+    chapter_name: row?.chapter_name || null,
+    checks,
+  });
+});
+
 // Get own full profile
 router.get('/me/profile', requireAuth, (req: Request, res: Response) => {
   const db = getDb();

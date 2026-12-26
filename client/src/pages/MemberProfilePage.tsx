@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Bookmark, Globe, Handshake, Linkedin, Lock, Mail, MapPin, MessageSquare, Phone, Send, UserPlus } from 'lucide-react';
+import { ArrowLeft, Bookmark, CheckCircle2, Globe, Handshake, Linkedin, Lock, Mail, MapPin, MessageSquare, Phone, Send, UserPlus } from 'lucide-react';
 import { api, resolveAssetUrl } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { getInitials } from '../lib/format';
@@ -102,7 +102,14 @@ export const MemberProfilePage: React.FC = () => {
                   </div>
                 )}
                 <div className="pb-1">
-                  <h1 className="text-2xl font-extrabold text-navy">{member.full_name}</h1>
+                  <h1 className="flex items-center gap-2 text-2xl font-extrabold text-navy">
+                    {member.full_name}
+                    {(member.profile_completion ?? 0) >= 85 && (
+                      <StatusBadge className="bg-emerald-50 text-emerald-700 border-emerald-200 text-[11px]">
+                        <CheckCircle2 className="mr-1 h-3 w-3" /> Verified Profile
+                      </StatusBadge>
+                    )}
+                  </h1>
                   <p className="text-sm text-slate-600">{member.designation} · <span className="font-semibold text-navy">{member.business_name}</span></p>
                 </div>
               </div>

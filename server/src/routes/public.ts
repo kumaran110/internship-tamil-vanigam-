@@ -5,11 +5,17 @@ import { validateBody } from '../middleware/validate.js';
 import { contactLimiter } from '../middleware/rateLimit.js';
 import { generateId, sanitizeText } from '../utils/security.js';
 import { queueEmail } from '../utils/email.js';
+import { getCached, setCached } from '../utils/cache.js';
 
 const router = Router();
 
-// Real database-backed platform statistics — NEVER fabricated
+// Real database-backed platform statistics — NEVER fabricated (cached 30s for instant response)
 router.get('/stats', (_req: Request, res: Response) => {
+  const cached = getCached('public:stats');
+  if (cached) {
+    res.json(cached);
+    return;
+  }
   const db = getDb();
   const members = (
     db.prepare(
@@ -33,7 +39,7 @@ router.get('/stats', (_req: Request, res: Response) => {
   );
   const demoCount = (db.prepare('SELECT COUNT(*) as c FROM referrals WHERE is_demo = 1').get() as { c: number }).c;
 
-  res.json({
+  const payload = {
     total_members: members,
     active_chapters: chapters,
     referrals_exchanged: referrals,
@@ -42,10 +48,17 @@ router.get('/stats', (_req: Request, res: Response) => {
     converted_referrals: opportunities.converted_count || 0,
     conversion_rate: referrals > 0 ? Math.round(((opportunities.converted_count || 0) / referrals) * 100) : 0,
     includes_demo_data: demoCount > 0,
-  });
+  };
+  setCached('public:stats', payload, 30000);
+  res.json(payload);
 });
 
 router.get('/industries', (_req: Request, res: Response) => {
+  const cached = getCached('public:industries');
+  if (cached) {
+    res.json(cached);
+    return;
+  }
   const db = getDb();
   const rows = db
     .prepare(
@@ -57,26 +70,47 @@ router.get('/industries', (_req: Request, res: Response) => {
        ORDER BY i.sort_order ASC, i.name ASC`
     )
     .all();
-  res.json({ industries: rows });
+  const payload = { industries: rows };
+  setCached('public:industries', payload, 60000);
+  res.json(payload);
 });
 
 router.get('/testimonials', (_req: Request, res: Response) => {
+  const cached = getCached('public:testimonials');
+  if (cached) {
+    res.json(cached);
+    return;
+  }
   const db = getDb();
   const rows = db
     .prepare('SELECT * FROM testimonials WHERE featured = 1 ORDER BY created_at DESC')
     .all();
-  res.json({ testimonials: rows });
+  const payload = { testimonials: rows };
+  setCached('public:testimonials', payload, 60000);
+  res.json(payload);
 });
 
 router.get('/success-stories', (_req: Request, res: Response) => {
+  const cached = getCached('public:stories');
+  if (cached) {
+    res.json(cached);
+    return;
+  }
   const db = getDb();
   const rows = db
     .prepare('SELECT * FROM success_stories ORDER BY featured DESC, created_at DESC')
     .all();
-  res.json({ stories: rows });
+  const payload = { stories: rows };
+  setCached('public:stories', payload, 60000);
+  res.json(payload);
 });
 
 router.get('/settings', (_req: Request, res: Response) => {
+  const cached = getCached('public:settings');
+  if (cached) {
+    res.json(cached);
+    return;
+  }
   const db = getDb();
   const rows = db.prepare('SELECT key, value FROM platform_settings').all() as Array<{
     key: string;
@@ -84,7 +118,9 @@ router.get('/settings', (_req: Request, res: Response) => {
   }>;
   const settings: Record<string, string> = {};
   for (const r of rows) settings[r.key] = r.value;
-  res.json({ settings });
+  const payload = { settings };
+  setCached('public:settings', payload, 60000);
+  res.json(payload);
 });
 
 const contactSchema = z.object({

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Calendar, CheckCircle2, MapPin, Users } from 'lucide-react';
 import { api } from '../lib/api';
+import { useLang } from '../lib/i18n';
 import { useAuth } from '../lib/auth';
 import { EVENT_TYPE_LABEL, formatDateTime } from '../lib/format';
 import type { EventItem } from '../types';
@@ -9,6 +10,7 @@ import { AlertBanner, LoadingBlock, Modal, StatusBadge } from '../components/ui'
 
 export const EventsPage: React.FC = () => {
   const { user } = useAuth();
+  const { t } = useLang();
   const navigate = useNavigate();
   const [events, setEvents] = useState<EventItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -54,7 +56,7 @@ export const EventsPage: React.FC = () => {
       <section className="bg-navy py-14 text-white">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand-gold">Events & Meetings</p>
-          <h1 className="mt-2 text-4xl font-extrabold text-white">Upcoming Summits, Workshops & Open Days</h1>
+          <h1 className="mt-2 text-4xl font-extrabold text-white">{t('events_title')}</h1>
           <p className="mt-3 max-w-2xl text-slate-300">
             Reserve your seat at curated networking mixers, regional conclaves, and chapter visitor open days.
           </p>

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Lock, LogIn, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../lib/auth';
+import { useLang } from '../lib/i18n';
 import { AlertBanner } from '../components/ui';
 
 const DEMO_ACCOUNTS = [
@@ -14,6 +15,7 @@ const DEMO_ACCOUNTS = [
 
 export const LoginPage: React.FC = () => {
   const { login } = useAuth();
+  const { t } = useLang();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -43,8 +45,8 @@ export const LoginPage: React.FC = () => {
             <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-navy text-brand-gold">
               <Lock className="h-5 w-5" />
             </span>
-            <h1 className="mt-4 text-2xl font-extrabold text-navy">Sign In to Tamil Vanigam</h1>
-            <p className="mt-1 text-sm text-slate-500">Access your referrals, chapter meetings, directory, and analytics.</p>
+            <h1 className="mt-4 text-2xl font-extrabold text-navy">{t('login_title')}</h1>
+            <p className="mt-1 text-sm text-slate-500">{t('login_sub')}</p>
           </div>
 
           {error && <div className="mb-4"><AlertBanner type="error" message={error} onDismiss={() => setError(null)} /></div>}

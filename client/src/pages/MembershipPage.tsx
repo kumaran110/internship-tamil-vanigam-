@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { AlertTriangle, CheckCircle2, ShieldCheck } from 'lucide-react';
 import { api } from '../lib/api';
+import { useLang } from '../lib/i18n';
 import { useAuth } from '../lib/auth';
 import { formatINR } from '../lib/format';
 import type { Chapter, Industry, MembershipPlan } from '../types';
@@ -9,6 +10,7 @@ import { AlertBanner, LoadingBlock, SectionHeading, StatusBadge } from '../compo
 
 export const MembershipPage: React.FC = () => {
   const { user } = useAuth();
+  const { t } = useLang();
   const [params] = useSearchParams();
   const [plans, setPlans] = useState<MembershipPlan[]>([]);
   const [chapters, setChapters] = useState<Chapter[]>([]);
@@ -97,7 +99,7 @@ export const MembershipPage: React.FC = () => {
       <section className="bg-navy py-16 text-white">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand-gold">Membership</p>
-          <h1 className="mt-2 text-4xl font-extrabold text-white">Invest in Structured, Accountable Growth</h1>
+          <h1 className="mt-2 text-4xl font-extrabold text-white">{t('membership_title')}</h1>
           <p className="mt-3 max-w-2xl text-slate-300">
             Select a membership tier, check live category availability in your target chapter, and submit your application. No payment is ever charged without approval and explicit confirmation.
           </p>

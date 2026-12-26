@@ -1,4 +1,5 @@
 const TOKEN_KEY = 'tv_auth_token';
+const CACHE_PREFIX = 'tv_swr_';
 
 const rawBase = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
 export const API_BASE_URL = rawBase;
@@ -43,6 +44,33 @@ export class ApiError extends Error {
   }
 }
 
+export function readCached<T>(path: string): T | null {
+  try {
+    const raw = sessionStorage.getItem(CACHE_PREFIX + path);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { data: T; ts: number };
+    if (Date.now() - parsed.ts > 1000 * 60 * 10) return null; // 10 min max staleness
+    return parsed.data;
+  } catch {
+    return null;
+  }
+}
+
+function writeCached<T>(path: string, data: T): void {
+  try {
+    sessionStorage.setItem(CACHE_PREFIX + path, JSON.stringify({ data, ts: Date.now() }));
+  } catch {
+    // ignore quota errors
+  }
+}
+
+/**
+ * Fires a lightweight wake-up ping to reduce cold-start latency on free hosting.
+ */
+export function prewarmServer(): void {
+  fetch(resolveApiUrl('/api/health'), { method: 'GET', cache: 'no-store' }).catch(() => {});
+}
+
 export async function api<T = any>(
   path: string,
   options: RequestInit = {}
@@ -78,4 +106,22 @@ export async function api<T = any>(
   }
 
   return data as T;
+}
+
+/**
+ * Fast stale-while-revalidate GET helper for public endpoints.
+ * Immediately calls onData with cached value (0ms perceived load), then refreshes live.
+ */
+export async function apiCached<T = any>(
+  path: string,
+  onData?: (data: T, fromCache: boolean) => void
+): Promise<T> {
+  const cached = readCached<T>(path);
+  if (cached && onData) {
+    onData(cached, true);
+  }
+  const fresh = await api<T>(path);
+  writeCached(path, fresh);
+  if (onData) onData(fresh, false);
+  return fresh;
 }

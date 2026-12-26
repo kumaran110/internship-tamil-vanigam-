@@ -1,13 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CalendarDays, MapPin, Search, ShieldCheck, Users } from 'lucide-react';
-import { api } from '../lib/api';
+import { apiCached } from '../lib/api';
+import { useLang } from '../lib/i18n';
 import { formatINR } from '../lib/format';
 import type { Chapter } from '../types';
 import { ChapterMap } from '../components/ChapterMap';
 import { LoadingBlock, StatusBadge } from '../components/ui';
 
 export const ChaptersPage: React.FC = () => {
+  const { t } = useLang();
   const [chapters, setChapters] = useState<Chapter[]>([]);
   const [loading, setLoading] = useState(true);
   const [q, setQ] = useState('');
@@ -22,7 +24,7 @@ export const ChaptersPage: React.FC = () => {
       if (query.trim()) params.set('q', query.trim());
       if (d) params.set('day', d);
       if (r) params.set('region', r);
-      const res = await api<{ chapters: Chapter[] }>(`/api/chapters?${params.toString()}`);
+      const res = await apiCached<{ chapters: Chapter[] }>(`/api/chapters?${params.toString()}`, (d) => setChapters(d.chapters));
       setChapters(res.chapters);
     } finally {
       setLoading(false);
@@ -39,7 +41,7 @@ export const ChaptersPage: React.FC = () => {
       <section className="bg-navy py-14 text-white">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand-gold">Find a Chapter</p>
-          <h1 className="mt-2 text-4xl font-extrabold text-white">Discover Active Tamil Vanigam Chapters</h1>
+          <h1 className="mt-2 text-4xl font-extrabold text-white">{t('chapters_title')}</h1>
           <p className="mt-3 max-w-2xl text-slate-300">
             Browse local and global hybrid chapters on the map, inspect open industry seats, and request a visitor pass.
           </p>

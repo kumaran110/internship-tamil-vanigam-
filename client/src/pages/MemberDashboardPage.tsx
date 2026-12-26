@@ -18,6 +18,7 @@ import {
   TrendingUp,
   Upload,
   User,
+  UserCheck,
   Users,
 } from 'lucide-react';
 import {
@@ -35,27 +36,31 @@ import {
 } from 'recharts';
 import { api, resolveAssetUrl } from '../lib/api';
 import { useAuth } from '../lib/auth';
+import { useLang } from '../lib/i18n';
 import { formatDate, formatDateTime, formatINR, getInitials, REFERRAL_STATUS_META } from '../lib/format';
 import type { Industry, MemberSummary, MembershipPlan, NotificationItem, Referral, ReferralStatus } from '../types';
 import { AlertBanner, EmptyState, LoadingBlock, Modal, StatusBadge } from '../components/ui';
 import { PasswordStrength, evaluatePassword } from '../components/PasswordStrength';
+import { ProfileCheckCard } from '../components/ProfileCheckCard';
 
-type Tab = 'overview' | 'referrals' | 'connections' | 'messages' | 'meetings' | 'profile' | 'membership' | 'security' | 'notifications';
+type Tab = 'overview' | 'referrals' | 'connections' | 'messages' | 'meetings' | 'profile' | 'profile_check' | 'membership' | 'security' | 'notifications';
 
-const TABS: Array<{ id: Tab; label: string; icon: React.ReactNode }> = [
-  { id: 'overview', label: 'Overview', icon: <LayoutDashboard className="h-4 w-4" /> },
-  { id: 'referrals', label: 'Referrals', icon: <ArrowLeftRight className="h-4 w-4" /> },
-  { id: 'connections', label: 'Connections', icon: <Users className="h-4 w-4" /> },
-  { id: 'messages', label: 'Messages', icon: <MessageSquare className="h-4 w-4" /> },
-  { id: 'meetings', label: 'Meetings', icon: <CalendarDays className="h-4 w-4" /> },
-  { id: 'profile', label: 'Profile', icon: <User className="h-4 w-4" /> },
-  { id: 'membership', label: 'Membership', icon: <CreditCard className="h-4 w-4" /> },
-  { id: 'security', label: 'Security', icon: <ShieldCheck className="h-4 w-4" /> },
-  { id: 'notifications', label: 'Notifications', icon: <Bell className="h-4 w-4" /> },
+const TABS: Array<{ id: Tab; key: string; icon: React.ReactNode }> = [
+  { id: 'overview', key: 'tab_overview', icon: <LayoutDashboard className="h-4 w-4" /> },
+  { id: 'referrals', key: 'tab_referrals', icon: <ArrowLeftRight className="h-4 w-4" /> },
+  { id: 'connections', key: 'tab_connections', icon: <Users className="h-4 w-4" /> },
+  { id: 'messages', key: 'tab_messages', icon: <MessageSquare className="h-4 w-4" /> },
+  { id: 'meetings', key: 'tab_meetings', icon: <CalendarDays className="h-4 w-4" /> },
+  { id: 'profile', key: 'tab_profile', icon: <User className="h-4 w-4" /> },
+  { id: 'profile_check', key: 'tab_profile_check', icon: <UserCheck className="h-4 w-4" /> },
+  { id: 'membership', key: 'tab_membership', icon: <CreditCard className="h-4 w-4" /> },
+  { id: 'security', key: 'tab_security', icon: <ShieldCheck className="h-4 w-4" /> },
+  { id: 'notifications', key: 'tab_notifications', icon: <Bell className="h-4 w-4" /> },
 ];
 
 export const MemberDashboardPage: React.FC = () => {
   const { user, refreshUser, refreshNotificationsCount } = useAuth();
+  const { t } = useLang();
   const [searchParams, setSearchParams] = useSearchParams();
   const initialTab = (searchParams.get('tab') as Tab) || 'overview';
   const [tab, setTab] = useState<Tab>(TABS.some((t) => t.id === initialTab) ? initialTab : 'overview');
@@ -403,11 +408,11 @@ export const MemberDashboardPage: React.FC = () => {
               )}
               {canSubmitReferral ? (
                 <button onClick={() => setNewRefOpen(true)} className="btn-gold text-xs">
-                  <Handshake className="h-4 w-4" /> Submit Referral
+                  <Handshake className="h-4 w-4" /> {t('btn_submit_referral')}
                 </button>
               ) : (
                 <Link to="/membership" className="btn-gold text-xs">
-                  Apply for Chapter Seat
+                  {t('btn_apply_seat')}
                 </Link>
               )}
             </div>
@@ -415,18 +420,18 @@ export const MemberDashboardPage: React.FC = () => {
 
           {/* Tab Bar */}
           <div className="mt-5 -mb-px flex gap-1 overflow-x-auto pb-px">
-            {TABS.map((t) => (
+            {TABS.map((item) => (
               <button
-                key={t.id}
-                onClick={() => switchTab(t.id)}
+                key={item.id}
+                onClick={() => switchTab(item.id)}
                 className={`inline-flex shrink-0 items-center gap-2 border-b-2 px-3.5 py-2.5 text-sm font-semibold transition-colors ${
-                  tab === t.id
+                  tab === item.id
                     ? 'border-brand-blue text-brand-blue'
                     : 'border-transparent text-slate-500 hover:border-slate-300 hover:text-navy'
                 }`}
               >
-                {t.icon} {t.label}
-                {t.id === 'notifications' && kpis.unread_notifications > 0 && (
+                {item.icon} {t(item.key)}
+                {item.id === 'notifications' && kpis.unread_notifications > 0 && (
                   <span className="rounded-full bg-brand-gold px-1.5 py-0.5 text-[10px] font-bold text-navy">
                     {kpis.unread_notifications}
                   </span>
@@ -443,6 +448,9 @@ export const MemberDashboardPage: React.FC = () => {
         {/* OVERVIEW TAB */}
         {tab === 'overview' && (
           <div className="space-y-6">
+            {(kpis.profile_completion ?? 0) < 100 && (
+              <ProfileCheckCard compact onJumpProfile={() => switchTab('profile')} />
+            )}
             <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
               {[
                 { label: 'Referrals Given', value: kpis.referrals_given ?? 0, tone: 'text-navy' },
@@ -910,6 +918,11 @@ export const MemberDashboardPage: React.FC = () => {
 
             <button type="submit" className="btn-primary">Save Business Profile</button>
           </form>
+        )}
+
+        {/* PROFILE CHECK TAB */}
+        {tab === 'profile_check' && (
+          <ProfileCheckCard onJumpProfile={() => switchTab('profile')} />
         )}
 
         {/* MEMBERSHIP TAB */}
