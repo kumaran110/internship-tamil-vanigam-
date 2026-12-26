@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="tvGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E5B95C" />
+      <stop offset="100%" stop-color="#C9922F" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#101D35" />
+  <rect x="3.5" y="3.5" width="57" height="57" rx="11" fill="none" stroke="url(#tvGold)" stroke-width="2" stroke-opacity="0.85" />
+  <text
+    x="32"
+    y="41"
+    text-anchor="middle"
+    font-family="'Noto Sans Tamil', 'Nirmala UI', 'Latha', sans-serif"
+    font-size="23"
+    font-weight="800"
+    letter-spacing="-0.5"
+  >
+    <tspan fill="#FFFFFF">த</tspan><tspan fill="#D9A441">வ</tspan>
+  </text>
+  <path d="M18 49 H46" stroke="url(#tvGold)" stroke-width="2" stroke-linecap="round" />
+</svg>
