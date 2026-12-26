@@ -60,7 +60,7 @@ const TABS: Array<{ id: Tab; key: string; icon: React.ReactNode }> = [
 
 export const MemberDashboardPage: React.FC = () => {
   const { user, refreshUser, refreshNotificationsCount } = useAuth();
-  const { t } = useLang();
+  const { t, tStatus, tRole, tIndustry } = useLang();
   const [searchParams, setSearchParams] = useSearchParams();
   const initialTab = (searchParams.get('tab') as Tab) || 'overview';
   const [tab, setTab] = useState<Tab>(TABS.some((t) => t.id === initialTab) ? initialTab : 'overview');
@@ -390,7 +390,7 @@ export const MemberDashboardPage: React.FC = () => {
               <div>
                 <h1 className="text-xl font-extrabold text-navy">{user?.full_name}</h1>
                 <p className="text-xs text-slate-500">
-                  {user?.role_label} {user?.chapter_name ? `· ${user.chapter_name}` : '· No chapter seat yet'}
+                  {tRole(user?.role) || user?.role_label} {user?.chapter_name ? `· ${user.chapter_name}` : ''}
                 </p>
               </div>
             </div>
@@ -403,7 +403,7 @@ export const MemberDashboardPage: React.FC = () => {
                   }}
                   className="btn-secondary text-xs text-amber-800 border-amber-300 bg-amber-50"
                 >
-                  Verify Email
+                  {t('btn_verify_email')}
                 </button>
               )}
               {canSubmitReferral ? (
@@ -453,12 +453,12 @@ export const MemberDashboardPage: React.FC = () => {
             )}
             <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
               {[
-                { label: 'Referrals Given', value: kpis.referrals_given ?? 0, tone: 'text-navy' },
-                { label: 'Referrals Received', value: kpis.referrals_received ?? 0, tone: 'text-brand-blue' },
-                { label: 'Successful', value: kpis.successful_referrals ?? 0, tone: 'text-emerald-700' },
-                { label: 'Business Generated', value: formatINR(kpis.business_generated || 0, true), tone: 'text-emerald-700' },
-                { label: 'Conn. Requests', value: kpis.pending_connections ?? 0, tone: 'text-brand-gold-dark' },
-                { label: 'Profile Complete', value: `${kpis.profile_completion ?? 0}%`, tone: 'text-navy' },
+                { label: t('kpi_ref_given'), value: kpis.referrals_given ?? 0, tone: 'text-navy' },
+                { label: t('kpi_ref_recv'), value: kpis.referrals_received ?? 0, tone: 'text-brand-blue' },
+                { label: t('kpi_success'), value: kpis.successful_referrals ?? 0, tone: 'text-emerald-700' },
+                { label: t('kpi_biz_gen'), value: formatINR(kpis.business_generated || 0, true), tone: 'text-emerald-700' },
+                { label: t('kpi_conn_req'), value: kpis.pending_connections ?? 0, tone: 'text-brand-gold-dark' },
+                { label: t('kpi_prof_comp'), value: `${kpis.profile_completion ?? 0}%`, tone: 'text-navy' },
               ].map((card) => (
                 <div key={card.label} className="card p-4">
                   <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{card.label}</p>
@@ -470,7 +470,7 @@ export const MemberDashboardPage: React.FC = () => {
             {/* 4 Charts */}
             <div className="grid gap-6 lg:grid-cols-2">
               <div className="card p-6">
-                <h3 className="text-sm font-bold text-navy">Monthly Referral Activity</h3>
+                <h3 className="text-sm font-bold text-navy">{t('chart_monthly_ref')}</h3>
                 <p className="text-xs text-slate-500">Referrals given vs received by month</p>
                 <div className="mt-4 h-60">
                   <ResponsiveContainer width="100%" height="100%">
@@ -487,7 +487,7 @@ export const MemberDashboardPage: React.FC = () => {
               </div>
 
               <div className="card p-6">
-                <h3 className="text-sm font-bold text-navy">Business Generated (₹)</h3>
+                <h3 className="text-sm font-bold text-navy">{t('chart_biz_gen')}</h3>
                 <p className="text-xs text-slate-500">Verified closed referral revenue over time</p>
                 <div className="mt-4 h-60">
                   <ResponsiveContainer width="100%" height="100%">
@@ -503,7 +503,7 @@ export const MemberDashboardPage: React.FC = () => {
               </div>
 
               <div className="card p-6">
-                <h3 className="text-sm font-bold text-navy">Referral Conversion Rate (%)</h3>
+                <h3 className="text-sm font-bold text-navy">{t('chart_conv_rate')}</h3>
                 <p className="text-xs text-slate-500">Monthly percentage of converted or closed referrals</p>
                 <div className="mt-4 h-56">
                   <ResponsiveContainer width="100%" height="100%">
@@ -519,7 +519,7 @@ export const MemberDashboardPage: React.FC = () => {
               </div>
 
               <div className="card p-6">
-                <h3 className="text-sm font-bold text-navy">Networking Growth</h3>
+                <h3 className="text-sm font-bold text-navy">{t('chart_net_growth')}</h3>
                 <p className="text-xs text-slate-500">Cumulative accepted business connections</p>
                 <div className="mt-4 h-56">
                   <ResponsiveContainer width="100%" height="100%">
@@ -537,7 +537,7 @@ export const MemberDashboardPage: React.FC = () => {
 
             <div className="grid gap-6 lg:grid-cols-3">
               <div className="card p-5">
-                <h3 className="text-sm font-bold text-navy">Upcoming Chapter Meetings</h3>
+                <h3 className="text-sm font-bold text-navy">{t('dash_upcoming_mtgs')}</h3>
                 <div className="mt-3 space-y-2.5">
                   {(dash?.upcoming_meetings || []).length === 0 ? (
                     <p className="text-xs text-slate-500">No chapter meetings scheduled yet.</p>
@@ -553,7 +553,7 @@ export const MemberDashboardPage: React.FC = () => {
               </div>
 
               <div className="card p-5">
-                <h3 className="text-sm font-bold text-navy">Recent Chapter Activity</h3>
+                <h3 className="text-sm font-bold text-navy">{t('dash_ch_activity')}</h3>
                 <div className="mt-3 space-y-2.5">
                   {(dash?.chapter_activity || []).length === 0 ? (
                     <p className="text-xs text-slate-500">Join a chapter to track live peer referral activity.</p>
@@ -565,7 +565,7 @@ export const MemberDashboardPage: React.FC = () => {
                           <p className="text-slate-500">{a.referral_date}</p>
                         </div>
                         <StatusBadge className={REFERRAL_STATUS_META[a.status]?.className}>
-                          {REFERRAL_STATUS_META[a.status]?.label || a.status}
+                          {tStatus(a.status)}
                         </StatusBadge>
                       </div>
                     ))
@@ -575,8 +575,8 @@ export const MemberDashboardPage: React.FC = () => {
 
               <div className="card p-5">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-bold text-navy">Recent Notifications</h3>
-                  <button onClick={() => switchTab('notifications')} className="text-xs font-semibold text-brand-blue hover:underline">View all</button>
+                  <h3 className="text-sm font-bold text-navy">{t('dash_recent_notif')}</h3>
+                  <button onClick={() => switchTab('notifications')} className="text-xs font-semibold text-brand-blue hover:underline">{t('view_all')}</button>
                 </div>
                 <div className="mt-3 space-y-2.5">
                   {(dash?.recent_notifications || []).slice(0, 4).map((n: NotificationItem) => (
@@ -637,8 +637,8 @@ export const MemberDashboardPage: React.FC = () => {
                       <th className="px-4 py-3">From → To</th>
                       <th className="px-4 py-3">Est. Value</th>
                       <th className="px-4 py-3">Actual Value</th>
-                      <th className="px-4 py-3">Status</th>
-                      <th className="px-4 py-3 text-right">Actions</th>
+                      <th className="px-4 py-3">{t('status')}</th>
+                      <th className="px-4 py-3 text-right">{t('actions')}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-surface-border">
@@ -662,7 +662,7 @@ export const MemberDashboardPage: React.FC = () => {
                         </td>
                         <td className="px-4 py-3">
                           <StatusBadge className={REFERRAL_STATUS_META[r.status]?.className}>
-                            {REFERRAL_STATUS_META[r.status]?.label || r.status}
+                            {tStatus(r.status)}
                           </StatusBadge>
                         </td>
                         <td className="px-4 py-3 text-right">
@@ -677,7 +677,7 @@ export const MemberDashboardPage: React.FC = () => {
                               }}
                               className="btn-primary px-2.5 py-1.5 text-xs"
                             >
-                              Update
+                              {t('update')}
                             </button>
                           </div>
                         </td>
@@ -869,7 +869,7 @@ export const MemberDashboardPage: React.FC = () => {
                 </div>
               </div>
               <label className="btn-secondary cursor-pointer text-xs">
-                <Upload className="h-4 w-4" /> Upload Photo
+                <Upload className="h-4 w-4" /> {t('dash_upload_photo')}
                 <input
                   type="file"
                   accept="image/png,image/jpeg,image/webp"
@@ -890,7 +890,7 @@ export const MemberDashboardPage: React.FC = () => {
                 <label className="label-field">Industry</label>
                 <select className="input-field" value={profileForm.industry_id || ''} onChange={(e) => setProfileForm({ ...profileForm, industry_id: e.target.value })}>
                   <option value="">Select category</option>
-                  {industries.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}
+                  {industries.map((i) => <option key={i.id} value={i.id}>{tIndustry(i.name)}</option>)}
                 </select>
               </div>
               <div><label className="label-field">City</label><input className="input-field" value={profileForm.location_city || ''} onChange={(e) => setProfileForm({ ...profileForm, location_city: e.target.value })} /></div>
@@ -916,7 +916,7 @@ export const MemberDashboardPage: React.FC = () => {
               Allow verified directory visitors to view my business contact email & phone
             </label>
 
-            <button type="submit" className="btn-primary">Save Business Profile</button>
+            <button type="submit" className="btn-primary">{t('dash_save_profile')}</button>
           </form>
         )}
 
@@ -1033,7 +1033,7 @@ export const MemberDashboardPage: React.FC = () => {
                 </div>
                 {!user?.email_verified && (
                   <Link to="/verify-email" className="btn-gold mt-4 text-xs">
-                    Verify Email with Code or Link
+                    {t('btn_verify_email')} with Code or Link
                   </Link>
                 )}
               </div>
@@ -1061,7 +1061,7 @@ export const MemberDashboardPage: React.FC = () => {
               >
                 <div className="flex items-center gap-2">
                   <Lock className="h-4 w-4 text-brand-blue" />
-                  <h2 className="text-base font-bold text-navy">Change Password</h2>
+                  <h2 className="text-base font-bold text-navy">{t('dash_change_pw')}</h2>
                 </div>
                 <div>
                   <label className="label-field">Current Password</label>
@@ -1093,7 +1093,7 @@ export const MemberDashboardPage: React.FC = () => {
             <div className="space-y-6">
               <div className="card overflow-hidden">
                 <div className="flex items-center justify-between border-b border-surface-border px-5 py-4">
-                  <h2 className="text-base font-bold text-navy">Active Sessions ({sessions.length})</h2>
+                  <h2 className="text-base font-bold text-navy">{t('dash_active_sessions')} ({sessions.length})</h2>
                   <button
                     onClick={async () => {
                       await api('/api/auth/logout-all', { method: 'POST' });
@@ -1101,7 +1101,7 @@ export const MemberDashboardPage: React.FC = () => {
                     }}
                     className="btn-secondary text-xs text-rose-700"
                   >
-                    Sign Out All
+                    {t('dash_signout_all')}
                   </button>
                 </div>
                 <div className="divide-y divide-surface-border">
@@ -1138,7 +1138,7 @@ export const MemberDashboardPage: React.FC = () => {
 
               <div className="card overflow-hidden">
                 <div className="border-b border-surface-border px-5 py-4">
-                  <h2 className="text-base font-bold text-navy">Recent Security Activity</h2>
+                  <h2 className="text-base font-bold text-navy">{t('dash_sec_activity')}</h2>
                 </div>
                 <div className="divide-y divide-surface-border max-h-64 overflow-y-auto">
                   {secEvents.length === 0 ? (
@@ -1163,7 +1163,7 @@ export const MemberDashboardPage: React.FC = () => {
             <div className="flex items-center justify-between border-b border-surface-border px-6 py-4">
               <h2 className="text-base font-bold text-navy">Notification Center</h2>
               <button onClick={markAllRead} className="btn-secondary text-xs">
-                <CheckCircle2 className="h-3.5 w-3.5" /> Mark All Read
+                <CheckCircle2 className="h-3.5 w-3.5" /> {t('dash_mark_all_read')}
               </button>
             </div>
             <div className="divide-y divide-surface-border">

@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../lib/api';
+import { useLang } from '../lib/i18n';
 import { AlertBanner } from '../components/ui';
 
 export const ForgotPasswordPage: React.FC = () => {
+  const { t } = useLang();
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState<string | null>(null);
   const [devToken, setDevToken] = useState<string | null>(null);
@@ -32,8 +34,8 @@ export const ForgotPasswordPage: React.FC = () => {
     <div className="bg-surface-light py-20">
       <div className="mx-auto max-w-md px-4">
         <div className="card p-8">
-          <h1 className="text-2xl font-bold text-navy">Forgot Password</h1>
-          <p className="mt-1 text-sm text-slate-500">Enter your registered email to receive a secure reset link.</p>
+          <h1 className="text-2xl font-bold text-navy">{t('forgot_title')}</h1>
+          <p className="mt-1 text-sm text-slate-500">{t('forgot_sub')}</p>
           <div className="mt-5 space-y-3">
             {error && <AlertBanner type="error" message={error} />}
             {message && <AlertBanner type="success" message={message} />}
@@ -48,15 +50,15 @@ export const ForgotPasswordPage: React.FC = () => {
           </div>
           <form onSubmit={handleSubmit} className="mt-5 space-y-4">
             <div>
-              <label className="label-field">Email Address</label>
+              <label className="label-field">{t('email')}</label>
               <input required type="email" className="input-field" value={email} onChange={(e) => setEmail(e.target.value)} />
             </div>
             <button type="submit" disabled={loading} className="btn-primary w-full">
-              {loading ? 'Sending...' : 'Send Reset Link'}
+              {loading ? t('contact_sending') : t('forgot_btn')}
             </button>
           </form>
           <p className="mt-5 text-center text-xs">
-            <Link to="/login" className="font-semibold text-brand-blue hover:underline">Back to Sign In</Link>
+            <Link to="/login" className="font-semibold text-brand-blue hover:underline">{t('nav_signin')}</Link>
           </p>
         </div>
       </div>

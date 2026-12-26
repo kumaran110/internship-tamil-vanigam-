@@ -10,7 +10,7 @@ import { AlertBanner, LoadingBlock, SectionHeading, StatusBadge } from '../compo
 
 export const MembershipPage: React.FC = () => {
   const { user } = useAuth();
-  const { t } = useLang();
+  const { t, tIndustry } = useLang();
   const [params] = useSearchParams();
   const [plans, setPlans] = useState<MembershipPlan[]>([]);
   const [chapters, setChapters] = useState<Chapter[]>([]);
@@ -98,17 +98,15 @@ export const MembershipPage: React.FC = () => {
     <div>
       <section className="bg-navy py-16 text-white">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand-gold">Membership</p>
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand-gold">{t('nav_membership')}</p>
           <h1 className="mt-2 text-4xl font-extrabold text-white">{t('membership_title')}</h1>
-          <p className="mt-3 max-w-2xl text-slate-300">
-            Select a membership tier, check live category availability in your target chapter, and submit your application. No payment is ever charged without approval and explicit confirmation.
-          </p>
+          <p className="mt-3 max-w-2xl text-slate-300">{t('membership_sub')}</p>
         </div>
       </section>
 
       {/* Plans Comparison */}
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <SectionHeading eyebrow="Membership Tiers" title="Transparent Plans Backed by Real ROI" align="center" />
+        <SectionHeading eyebrow={t('mem_tiers_eyebrow')} title={t('mem_tiers_title')} align="center" />
         <div className="mt-10 grid gap-6 lg:grid-cols-3">
           {plans.map((plan) => {
             const selected = form.plan_id === plan.id;
@@ -122,7 +120,7 @@ export const MembershipPage: React.FC = () => {
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold uppercase tracking-wider text-slate-500">{plan.code}</span>
                   {plan.is_recommended === 1 && (
-                    <StatusBadge className="bg-brand-gold-light text-brand-gold-dark border-amber-300">Recommended</StatusBadge>
+                    <StatusBadge className="bg-brand-gold-light text-brand-gold-dark border-amber-300">{t('mem_recommended')}</StatusBadge>
                   )}
                 </div>
                 <h3 className="mt-3 text-xl font-bold text-navy">{plan.name}</h3>
@@ -147,7 +145,7 @@ export const MembershipPage: React.FC = () => {
                   }}
                   className={`mt-6 w-full ${selected ? 'btn-navy' : plan.is_recommended ? 'btn-gold' : 'btn-secondary'}`}
                 >
-                  {selected ? 'Selected Plan' : `Choose ${plan.name}`}
+                  {selected ? t('mem_selected') : `${t('mem_choose')} ${plan.name}`}
                 </button>
               </div>
             );
@@ -161,8 +159,8 @@ export const MembershipPage: React.FC = () => {
           <form onSubmit={handleSubmit} className="card space-y-5 p-8">
             <div className="flex items-center justify-between border-b border-surface-border pb-4">
               <div>
-                <h2 className="text-2xl font-bold text-navy">Membership Application</h2>
-                <p className="mt-0.5 text-sm text-slate-500">Reviewed by Chapter Leadership & Regional Administration</p>
+                <h2 className="text-2xl font-bold text-navy">{t('mem_app_title')}</h2>
+                <p className="mt-0.5 text-sm text-slate-500">{t('mem_app_sub')}</p>
               </div>
               <ShieldCheck className="h-8 w-8 text-brand-blue" />
             </div>
@@ -171,17 +169,17 @@ export const MembershipPage: React.FC = () => {
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="label-field">1. Target Chapter *</label>
+                <label className="label-field">{t('mem_step_ch')}</label>
                 <select required className="input-field" value={form.chapter_id} onChange={(e) => setForm({ ...form, chapter_id: e.target.value })}>
                   <option value="">Select chapter</option>
                   {chapters.map((c) => <option key={c.id} value={c.id}>{c.name} ({c.city})</option>)}
                 </select>
               </div>
               <div>
-                <label className="label-field">2. Industry Category *</label>
+                <label className="label-field">{t('mem_step_ind')}</label>
                 <select required className="input-field" value={form.industry_id} onChange={(e) => setForm({ ...form, industry_id: e.target.value })}>
-                  <option value="">Select industry</option>
-                  {industries.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}
+                  <option value="">{t('industry')}</option>
+                  {industries.map((i) => <option key={i.id} value={i.id}>{tIndustry(i.name)}</option>)}
                 </select>
               </div>
             </div>
@@ -193,7 +191,7 @@ export const MembershipPage: React.FC = () => {
                   <div className="flex items-start gap-2">
                     <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
                     <div>
-                      <p className="font-bold">Category Seat Currently Held</p>
+                      <p className="font-bold">{t('mem_seat_taken')}</p>
                       <p className="mt-0.5">
                         The <strong>{exclusivity.industry_name}</strong> seat in {exclusivity.chapter_name} is occupied by{' '}
                         {exclusivity.occupant?.full_name} ({exclusivity.occupant?.business_name}). Choose another chapter or request an administrator override below.
@@ -204,7 +202,7 @@ export const MembershipPage: React.FC = () => {
                           checked={form.exclusivity_override_requested}
                           onChange={(e) => setForm({ ...form, exclusivity_override_requested: e.target.checked })}
                         />
-                        Request administrator review for dual-category exception
+                        {t('mem_override_req')}
                       </label>
                     </div>
                   </div>
@@ -212,52 +210,52 @@ export const MembershipPage: React.FC = () => {
               ) : (
                 <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-800">
                   <CheckCircle2 className="h-4 w-4" />
-                  The {exclusivity.industry_name} seat is currently OPEN in {exclusivity.chapter_name}!
+                  {tIndustry(exclusivity.industry_name)} {t('mem_seat_open')} {exclusivity.chapter_name}!
                 </div>
               )
             )}
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="label-field">Full Name *</label>
+                <label className="label-field">{t('full_name')} *</label>
                 <input required className="input-field" value={form.applicant_name} onChange={(e) => setForm({ ...form, applicant_name: e.target.value })} />
               </div>
               <div>
-                <label className="label-field">Email *</label>
+                <label className="label-field">{t('email')} *</label>
                 <input required type="email" className="input-field" value={form.applicant_email} onChange={(e) => setForm({ ...form, applicant_email: e.target.value })} />
               </div>
               <div>
-                <label className="label-field">Phone</label>
+                <label className="label-field">{t('phone')}</label>
                 <input className="input-field" value={form.applicant_phone} onChange={(e) => setForm({ ...form, applicant_phone: e.target.value })} />
               </div>
               <div>
-                <label className="label-field">Membership Plan *</label>
+                <label className="label-field">{t('mem_plan_label')}</label>
                 <select required className="input-field" value={form.plan_id} onChange={(e) => setForm({ ...form, plan_id: e.target.value })}>
                   {plans.map((p) => <option key={p.id} value={p.id}>{p.name} — {formatINR(p.price_inr)}</option>)}
                 </select>
               </div>
               <div>
-                <label className="label-field">Business Name *</label>
+                <label className="label-field">{t('business_name')} *</label>
                 <input required className="input-field" value={form.business_name} onChange={(e) => setForm({ ...form, business_name: e.target.value })} />
               </div>
               <div>
-                <label className="label-field">Designation</label>
+                <label className="label-field">{t('designation')}</label>
                 <input className="input-field" value={form.designation} onChange={(e) => setForm({ ...form, designation: e.target.value })} placeholder="Founder / MD / Partner" />
               </div>
             </div>
 
             <div>
-              <label className="label-field">Business Website</label>
+              <label className="label-field">{t('website')}</label>
               <input className="input-field" value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} placeholder="https://" />
             </div>
 
             <div>
-              <label className="label-field">Business Description & Ideal Clients *</label>
+              <label className="label-field">{t('mem_desc_label')}</label>
               <textarea required rows={3} className="input-field" value={form.business_description} onChange={(e) => setForm({ ...form, business_description: e.target.value })} placeholder="Describe your services, target clientele, and how you plan to contribute to the chapter." />
             </div>
 
             <div className="rounded-lg border border-blue-200 bg-brand-blue-light/60 p-3 text-xs text-navy">
-              <strong>Payment Safety Notice:</strong> Submitting this application does not charge any fee. Once your application is approved, payment is confirmed explicitly via bank transfer / verified gateway.
+              {t('mem_pay_notice')}
             </div>
 
             <button
@@ -265,7 +263,7 @@ export const MembershipPage: React.FC = () => {
               disabled={submitting || (Boolean(exclusivity?.conflict) && !form.exclusivity_override_requested)}
               className="btn-primary w-full py-3"
             >
-              {submitting ? 'Submitting Application...' : 'Submit Membership Application'}
+              {submitting ? t('mem_submitting') : t('mem_submit_btn')}
             </button>
           </form>
         </div>

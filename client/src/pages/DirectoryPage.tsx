@@ -10,7 +10,7 @@ import { EmptyState, LoadingBlock, StatusBadge } from '../components/ui';
 
 export const DirectoryPage: React.FC = () => {
   const { user } = useAuth();
-  const { t } = useLang();
+  const { t, tIndustry } = useLang();
   const [searchParams] = useSearchParams();
   const [members, setMembers] = useState<MemberSummary[]>([]);
   const [matches, setMatches] = useState<any[]>([]);
@@ -73,11 +73,9 @@ export const DirectoryPage: React.FC = () => {
     <div>
       <section className="bg-navy py-14 text-white">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand-gold">Business Directory</p>
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand-gold">{t('nav_directory')}</p>
           <h1 className="mt-2 text-4xl font-extrabold text-white">{t('directory_title')}</h1>
-          <p className="mt-3 max-w-2xl text-slate-300">
-            Search members by expertise, industry category, city, or chapter to spark trusted collaborations and referrals.
-          </p>
+          <p className="mt-3 max-w-2xl text-slate-300">{t('directory_sub')}</p>
         </div>
       </section>
 
@@ -94,7 +92,7 @@ export const DirectoryPage: React.FC = () => {
             <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-slate-400" />
             <input
               className="input-field pl-9"
-              placeholder="Search name, business, skills, services..."
+              placeholder={t('dir_search_ph')}
               value={q}
               onChange={(e) => setQ(e.target.value)}
             />
@@ -107,8 +105,8 @@ export const DirectoryPage: React.FC = () => {
               loadMembers({ ind: e.target.value });
             }}
           >
-            <option value="">All Industries</option>
-            {industries.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}
+            <option value="">{t('dir_all_ind')}</option>
+            {industries.map((i) => <option key={i.id} value={i.id}>{tIndustry(i.name)}</option>)}
           </select>
           <select
             className="input-field"
@@ -118,7 +116,7 @@ export const DirectoryPage: React.FC = () => {
               loadMembers({ ch: e.target.value });
             }}
           >
-            <option value="">All Chapters</option>
+            <option value="">{t('dir_all_ch')}</option>
             {chapters.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
           <div className="flex gap-2">
@@ -130,7 +128,7 @@ export const DirectoryPage: React.FC = () => {
                 loadMembers({ c: e.target.value });
               }}
             >
-              <option value="">All Cities</option>
+              <option value="">{t('dir_all_cities')}</option>
               {['Chennai', 'Coimbatore', 'Madurai', 'Tiruchirappalli', 'Bengaluru', 'Singapore'].map((c) => (
                 <option key={c} value={c}>{c}</option>
               ))}
@@ -151,9 +149,9 @@ export const DirectoryPage: React.FC = () => {
                 onlyFavs ? 'border-brand-gold bg-brand-gold-light text-navy' : 'border-surface-border bg-white text-slate-600 hover:bg-surface-light'
               }`}
             >
-              <Bookmark className="h-3.5 w-3.5" /> {onlyFavs ? 'Showing Saved Businesses' : 'Filter Saved Businesses'}
+              <Bookmark className="h-3.5 w-3.5" /> {onlyFavs ? t('dir_showing_saved') : t('dir_saved_filter')}
             </button>
-            <span className="text-xs text-slate-500">{members.length} profiles matching</span>
+            <span className="text-xs text-slate-500">{members.length} {t('dir_matching')}</span>
           </div>
         )}
 
@@ -161,7 +159,7 @@ export const DirectoryPage: React.FC = () => {
         {user && matches.length > 0 && !onlyFavs && !q && (
           <div className="mb-10 rounded-2xl border border-blue-200 bg-brand-blue-light/50 p-6">
             <div className="flex items-center gap-2 text-sm font-bold text-navy">
-              <Sparkles className="h-4 w-4 text-brand-gold-dark" /> Recommended Partners for You
+              <Sparkles className="h-4 w-4 text-brand-gold-dark" /> {t('dir_recommended')}
             </div>
             <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {matches.slice(0, 3).map((m) => (
@@ -185,8 +183,8 @@ export const DirectoryPage: React.FC = () => {
         ) : members.length === 0 ? (
           <EmptyState
             icon={<Building2 className="h-10 w-10" />}
-            title="No businesses matched your filters"
-            description="Try clearing your search term or switching city/industry filters."
+            title={t('dir_no_match_t')}
+            description={t('dir_no_match_d')}
             action={
               <button
                 onClick={() => {
@@ -199,7 +197,7 @@ export const DirectoryPage: React.FC = () => {
                 }}
                 className="btn-secondary text-xs"
               >
-                Reset Filters
+                {t('reset')}
               </button>
             }
           />
@@ -243,7 +241,7 @@ export const DirectoryPage: React.FC = () => {
 
                 <p className="mt-4 text-sm font-semibold text-navy">{m.business_name || 'Independent Business'}</p>
                 <div className="mt-2 flex flex-wrap gap-1.5">
-                  {m.industry_name && <StatusBadge className="bg-brand-blue-light text-brand-blue border-blue-200">{m.industry_name}</StatusBadge>}
+                  {m.industry_name && <StatusBadge className="bg-brand-blue-light text-brand-blue border-blue-200">{tIndustry(m.industry_name)}</StatusBadge>}
                   {m.chapter_name && <StatusBadge className="bg-slate-100 text-slate-700 border-slate-200">{m.chapter_name}</StatusBadge>}
                 </div>
                 <p className="mt-3 flex-1 text-xs leading-relaxed text-slate-600 line-clamp-3">{m.services_offered || m.bio}</p>
@@ -253,7 +251,7 @@ export const DirectoryPage: React.FC = () => {
                     <MapPin className="h-3.5 w-3.5 text-brand-blue" /> {m.location_city || 'India'}
                   </span>
                   <Link to={`/directory/${m.id}`} className="text-xs font-semibold text-brand-blue hover:underline">
-                    View Profile →
+                    {t('dir_view_profile')}
                   </Link>
                 </div>
               </div>

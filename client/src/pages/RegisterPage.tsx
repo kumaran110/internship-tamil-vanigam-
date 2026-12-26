@@ -3,12 +3,14 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ShieldCheck, UserPlus } from 'lucide-react';
 import { api } from '../lib/api';
 import { useAuth } from '../lib/auth';
+import { useLang } from '../lib/i18n';
 import type { Industry } from '../types';
 import { AlertBanner } from '../components/ui';
 import { PasswordStrength, evaluatePassword } from '../components/PasswordStrength';
 
 export const RegisterPage: React.FC = () => {
   const { register } = useAuth();
+  const { t, tIndustry } = useLang();
   const navigate = useNavigate();
   const [industries, setIndustries] = useState<Industry[]>([]);
   const [form, setForm] = useState({
@@ -63,10 +65,8 @@ export const RegisterPage: React.FC = () => {
             <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-brand-blue-light text-brand-blue">
               <UserPlus className="h-5 w-5" />
             </span>
-            <h1 className="mt-4 text-2xl font-extrabold text-navy">Join Tamil Vanigam</h1>
-            <p className="mt-1 text-sm text-slate-500">
-              Create your secured account to verify your email, explore chapters, and apply for membership.
-            </p>
+            <h1 className="mt-4 text-2xl font-extrabold text-navy">{t('reg_title')}</h1>
+            <p className="mt-1 text-sm text-slate-500">{t('reg_sub')}</p>
           </div>
 
           {createdInfo ? (
@@ -99,47 +99,47 @@ export const RegisterPage: React.FC = () => {
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="label-field">Full Name *</label>
+                    <label className="label-field">{t('full_name')} *</label>
                     <input required className="input-field" value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} />
                   </div>
                   <div>
-                    <label className="label-field">Phone</label>
+                    <label className="label-field">{t('phone')}</label>
                     <input className="input-field" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="+91 98xxx xxxxx" />
                   </div>
                 </div>
                 <div>
-                  <label className="label-field">Work Email *</label>
+                  <label className="label-field">{t('email')} *</label>
                   <input required type="email" className="input-field" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
                 </div>
                 <div>
-                  <label className="label-field">Password *</label>
-                  <input required minLength={8} type="password" className="input-field" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} placeholder="Create a strong password" />
+                  <label className="label-field">{t('password')} *</label>
+                  <input required minLength={8} type="password" className="input-field" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
                   <PasswordStrength password={form.password} />
                 </div>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="label-field">Business Name</label>
+                    <label className="label-field">{t('business_name')}</label>
                     <input className="input-field" value={form.business_name} onChange={(e) => setForm({ ...form, business_name: e.target.value })} />
                   </div>
                   <div>
-                    <label className="label-field">Industry</label>
+                    <label className="label-field">{t('industry')}</label>
                     <select className="input-field" value={form.industry_id} onChange={(e) => setForm({ ...form, industry_id: e.target.value })}>
-                      <option value="">Select category</option>
-                      {industries.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}
+                      <option value="">{t('industry')}</option>
+                      {industries.map((i) => <option key={i.id} value={i.id}>{tIndustry(i.name)}</option>)}
                     </select>
                   </div>
                 </div>
                 <div>
-                  <label className="label-field">City</label>
+                  <label className="label-field">{t('city')}</label>
                   <input className="input-field" value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} />
                 </div>
                 <button type="submit" disabled={loading || (form.password.length > 0 && !pwEval.isStrong)} className="btn-primary w-full py-3">
-                  {loading ? 'Creating secured account...' : 'Create Account'}
+                  {loading ? t('reg_creating') : t('reg_btn')}
                 </button>
               </form>
               <p className="mt-6 text-center text-sm text-slate-600">
-                Already a member?{' '}
-                <Link to="/login" className="font-semibold text-brand-blue hover:underline">Sign In</Link>
+                {t('reg_already')}{' '}
+                <Link to="/login" className="font-semibold text-brand-blue hover:underline">{t('nav_signin')}</Link>
               </p>
             </>
           )}

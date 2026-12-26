@@ -10,7 +10,7 @@ import { AlertBanner, LoadingBlock, Modal, StatusBadge } from '../components/ui'
 
 export const EventsPage: React.FC = () => {
   const { user } = useAuth();
-  const { t } = useLang();
+  const { t, tEventType } = useLang();
   const navigate = useNavigate();
   const [events, setEvents] = useState<EventItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -55,11 +55,9 @@ export const EventsPage: React.FC = () => {
     <div>
       <section className="bg-navy py-14 text-white">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand-gold">Events & Meetings</p>
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand-gold">{t('nav_events')}</p>
           <h1 className="mt-2 text-4xl font-extrabold text-white">{t('events_title')}</h1>
-          <p className="mt-3 max-w-2xl text-slate-300">
-            Reserve your seat at curated networking mixers, regional conclaves, and chapter visitor open days.
-          </p>
+          <p className="mt-3 max-w-2xl text-slate-300">{t('events_sub')}</p>
         </div>
       </section>
 
@@ -68,11 +66,11 @@ export const EventsPage: React.FC = () => {
 
         <div className="flex flex-wrap gap-2">
           {[
-            ['', 'All Events'],
-            ['visitor_day', 'Visitor Open Days'],
-            ['summit', 'Summits'],
-            ['workshop', 'Workshops'],
-            ['networking', 'Networking Mixers'],
+            ['', t('ev_all')],
+            ['visitor_day', t('ev_visitor_day')],
+            ['summit', t('ev_summit')],
+            ['workshop', t('ev_workshop')],
+            ['networking', t('ev_networking')],
           ].map(([val, label]) => (
             <button
               key={val}
@@ -101,7 +99,7 @@ export const EventsPage: React.FC = () => {
                 <div key={ev.id} className="card flex flex-col p-6">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <StatusBadge className="bg-brand-blue-light text-brand-blue border-blue-200">
-                      {EVENT_TYPE_LABEL[ev.event_type] || ev.event_type}
+                      {tEventType(ev.event_type)}
                     </StatusBadge>
                     <span className="text-xs font-medium text-slate-500">
                       {ev.chapter_name || 'Global Tamil Vanigam'}
@@ -113,12 +111,12 @@ export const EventsPage: React.FC = () => {
                   <div className="mt-4 space-y-1.5 rounded-lg bg-surface-light p-3.5 text-xs text-slate-700">
                     <p className="flex items-center gap-2"><Calendar className="h-3.5 w-3.5 text-brand-blue" /> {formatDateTime(ev.start_time)}</p>
                     <p className="flex items-center gap-2"><MapPin className="h-3.5 w-3.5 text-brand-gold-dark" /> {ev.venue}, {ev.city}</p>
-                    <p className="flex items-center gap-2"><Users className="h-3.5 w-3.5 text-slate-500" /> {ev.registered_count} / {ev.capacity} seats reserved</p>
+                    <p className="flex items-center gap-2"><Users className="h-3.5 w-3.5 text-slate-500" /> {ev.registered_count} / {ev.capacity} {t('ev_seats_reserved')}</p>
                   </div>
 
                   <div className="mt-5 flex flex-wrap items-center gap-2.5">
                     <button onClick={() => setAgendaEvent(ev)} className="btn-secondary text-xs">
-                      View Agenda
+                      {t('ev_view_agenda')}
                     </button>
                     {isReg ? (
                       <>
@@ -131,7 +129,7 @@ export const EventsPage: React.FC = () => {
                       </>
                     ) : (
                       <button onClick={() => handleRsvp(ev, 'registered')} className="btn-primary text-xs">
-                        {user ? 'Register Now' : 'Sign In to Register'}
+                        {user ? t('ev_register') : t('ev_signin_register')}
                       </button>
                     )}
                   </div>
@@ -146,7 +144,7 @@ export const EventsPage: React.FC = () => {
         <div className="space-y-3">
           <p className="text-sm text-slate-600">{agendaEvent?.description}</p>
           <div className="rounded-xl border border-surface-border bg-surface-light p-4">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">Event Agenda</h4>
+            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">{t('ev_agenda_title')}</h4>
             <div className="mt-2 whitespace-pre-line text-sm leading-relaxed text-navy">
               {agendaEvent?.agenda || 'Detailed agenda will be shared with registered attendees.'}
             </div>

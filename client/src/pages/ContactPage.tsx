@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import { Mail, MapPin, Phone, Send } from 'lucide-react';
 import { api } from '../lib/api';
+import { useLang } from '../lib/i18n';
 import { AlertBanner } from '../components/ui';
 
 export const ContactPage: React.FC = () => {
+  const { t } = useLang();
   const [form, setForm] = useState({ name: '', email: '', phone: '', company: '', subject: '', message: '' });
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
@@ -30,11 +32,9 @@ export const ContactPage: React.FC = () => {
     <div>
       <section className="bg-navy py-16 text-white">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand-gold">Connect With Us</p>
-          <h1 className="mt-2 text-4xl font-extrabold text-white">Contact Tamil Vanigam</h1>
-          <p className="mt-3 max-w-2xl text-slate-300">
-            Questions about launching a chapter, membership eligibility, or regional partnerships? Our desk responds within one business day.
-          </p>
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand-gold">{t('contact_eyebrow')}</p>
+          <h1 className="mt-2 text-4xl font-extrabold text-white">{t('contact_title')}</h1>
+          <p className="mt-3 max-w-2xl text-slate-300">{t('contact_sub')}</p>
         </div>
       </section>
 
@@ -42,9 +42,9 @@ export const ContactPage: React.FC = () => {
         <div className="grid gap-10 lg:grid-cols-3">
           <div className="space-y-4">
             {[
-              { icon: <MapPin className="h-5 w-5 text-brand-blue" />, title: 'Global Headquarters', text: 'Module 402, Guindy Business Towers, Anna Salai, Chennai 600032, Tamil Nadu, India' },
-              { icon: <Mail className="h-5 w-5 text-brand-blue" />, title: 'Email Desk', text: 'desk@tamilvanigam.org' },
-              { icon: <Phone className="h-5 w-5 text-brand-blue" />, title: 'Telephone', text: '+91 44 4892 7100 (Mon–Sat, 9 AM – 6 PM IST)' },
+              { icon: <MapPin className="h-5 w-5 text-brand-blue" />, title: t('contact_hq'), text: 'Module 402, Guindy Business Towers, Anna Salai, Chennai 600032, Tamil Nadu, India' },
+              { icon: <Mail className="h-5 w-5 text-brand-blue" />, title: t('contact_email_desk'), text: 'desk@tamilvanigam.org' },
+              { icon: <Phone className="h-5 w-5 text-brand-blue" />, title: t('contact_phone_desk'), text: '+91 44 4892 7100' },
             ].map((item) => (
               <div key={item.title} className="card flex items-start gap-3.5 p-5">
                 <div className="rounded-lg bg-brand-blue-light p-2.5">{item.icon}</div>
@@ -57,36 +57,36 @@ export const ContactPage: React.FC = () => {
           </div>
 
           <form onSubmit={handleSubmit} className="card space-y-4 p-7 lg:col-span-2">
-            <h2 className="text-xl font-bold text-navy">Send an Inquiry</h2>
+            <h2 className="text-xl font-bold text-navy">{t('contact_form_title')}</h2>
             {feedback && <AlertBanner type={feedback.type} message={feedback.message} onDismiss={() => setFeedback(null)} />}
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="label-field">Full Name *</label>
-                <input required className="input-field" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Your full name" />
+                <label className="label-field">{t('full_name')} *</label>
+                <input required className="input-field" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
               </div>
               <div>
-                <label className="label-field">Work Email *</label>
-                <input required type="email" className="input-field" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="you@company.com" />
+                <label className="label-field">{t('email')} *</label>
+                <input required type="email" className="input-field" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
               </div>
               <div>
-                <label className="label-field">Phone</label>
-                <input className="input-field" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="+91 98xxx xxxxx" />
+                <label className="label-field">{t('phone')}</label>
+                <input className="input-field" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
               </div>
               <div>
-                <label className="label-field">Company</label>
-                <input className="input-field" value={form.company} onChange={(e) => setForm({ ...form, company: e.target.value })} placeholder="Your organization" />
+                <label className="label-field">{t('company')}</label>
+                <input className="input-field" value={form.company} onChange={(e) => setForm({ ...form, company: e.target.value })} />
               </div>
             </div>
             <div>
-              <label className="label-field">Subject *</label>
-              <input required className="input-field" value={form.subject} onChange={(e) => setForm({ ...form, subject: e.target.value })} placeholder="Chapter visit, membership, or partnership" />
+              <label className="label-field">{t('contact_subject')}</label>
+              <input required className="input-field" value={form.subject} onChange={(e) => setForm({ ...form, subject: e.target.value })} />
             </div>
             <div>
-              <label className="label-field">Message *</label>
-              <textarea required rows={4} className="input-field" value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} placeholder="Tell us how we can support your business..." />
+              <label className="label-field">{t('contact_message')}</label>
+              <textarea required rows={4} className="input-field" value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} />
             </div>
             <button type="submit" disabled={submitting} className="btn-primary">
-              <Send className="h-4 w-4" /> {submitting ? 'Sending...' : 'Submit Inquiry'}
+              <Send className="h-4 w-4" /> {submitting ? t('contact_sending') : t('contact_submit')}
             </button>
           </form>
         </div>

@@ -9,7 +9,7 @@ import { ChapterMap } from '../components/ChapterMap';
 import { LoadingBlock, StatusBadge } from '../components/ui';
 
 export const ChaptersPage: React.FC = () => {
-  const { t } = useLang();
+  const { t, tDay } = useLang();
   const [chapters, setChapters] = useState<Chapter[]>([]);
   const [loading, setLoading] = useState(true);
   const [q, setQ] = useState('');
@@ -40,11 +40,9 @@ export const ChaptersPage: React.FC = () => {
     <div>
       <section className="bg-navy py-14 text-white">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand-gold">Find a Chapter</p>
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand-gold">{t('nav_chapters')}</p>
           <h1 className="mt-2 text-4xl font-extrabold text-white">{t('chapters_title')}</h1>
-          <p className="mt-3 max-w-2xl text-slate-300">
-            Browse local and global hybrid chapters on the map, inspect open industry seats, and request a visitor pass.
-          </p>
+          <p className="mt-3 max-w-2xl text-slate-300">{t('chapters_sub')}</p>
         </div>
       </section>
 
@@ -61,7 +59,7 @@ export const ChaptersPage: React.FC = () => {
             <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-slate-400" />
             <input
               className="input-field pl-9"
-              placeholder="Search chapter name, city, or code..."
+              placeholder={t('chapters_search_ph')}
               value={q}
               onChange={(e) => setQ(e.target.value)}
             />
@@ -74,9 +72,9 @@ export const ChaptersPage: React.FC = () => {
               load(q, e.target.value, region);
             }}
           >
-            <option value="">All Meeting Days</option>
+            <option value="">{t('chapters_all_days')}</option>
             {['Tuesday', 'Wednesday', 'Thursday', 'Friday'].map((d) => (
-              <option key={d} value={d}>{d}</option>
+              <option key={d} value={d}>{tDay(d)}</option>
             ))}
           </select>
           <div className="flex gap-2">
@@ -88,7 +86,7 @@ export const ChaptersPage: React.FC = () => {
                 load(q, day, e.target.value);
               }}
             >
-              <option value="">All Regions</option>
+              <option value="">{t('chapters_all_regions')}</option>
               <option value="Tamil Nadu North">TN North</option>
               <option value="Tamil Nadu West">TN West</option>
               <option value="Tamil Nadu South">TN South</option>
@@ -96,7 +94,7 @@ export const ChaptersPage: React.FC = () => {
               <option value="Karnataka">Karnataka</option>
               <option value="Global Diaspora">Global Diaspora</option>
             </select>
-            <button type="submit" className="btn-primary shrink-0">Filter</button>
+            <button type="submit" className="btn-primary shrink-0">{t('filter')}</button>
           </div>
         </form>
 
@@ -104,7 +102,7 @@ export const ChaptersPage: React.FC = () => {
         <div className="mb-10">
           <div className="mb-2 flex items-center justify-between">
             <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500">
-              Interactive Chapter Map ({chapters.length})
+              {t('chapters_map_title')} ({chapters.length})
             </h2>
             <span className="text-xs text-slate-400">Powered by OpenStreetMap</span>
           </div>
@@ -129,39 +127,39 @@ export const ChaptersPage: React.FC = () => {
               >
                 <div className="flex items-center justify-between">
                   <StatusBadge className="bg-navy-50 text-navy border-navy-100">{ch.code}</StatusBadge>
-                  <StatusBadge className="bg-emerald-50 text-emerald-700 border-emerald-200">{ch.meeting_format}</StatusBadge>
+                  <StatusBadge className="bg-emerald-50 text-emerald-700 border-emerald-200">{tDay(ch.meeting_format)}</StatusBadge>
                 </div>
                 <h3 className="mt-3 text-xl font-bold text-navy">{ch.name}</h3>
                 <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-500">
                   <MapPin className="h-4 w-4 text-brand-blue shrink-0" /> {ch.city}, {ch.country}
                 </p>
                 <p className="mt-1.5 flex items-center gap-1.5 text-xs text-slate-600">
-                  <CalendarDays className="h-3.5 w-3.5 text-brand-gold-dark shrink-0" /> {ch.meeting_day} · {ch.meeting_time}
+                  <CalendarDays className="h-3.5 w-3.5 text-brand-gold-dark shrink-0" /> {tDay(ch.meeting_day)} · {ch.meeting_time}
                 </p>
                 <p className="mt-3 flex-1 text-sm text-slate-600 line-clamp-2">{ch.description}</p>
 
                 <div className="mt-4 grid grid-cols-3 gap-2 rounded-lg bg-surface-light p-3 text-center">
                   <div>
                     <p className="text-base font-bold text-navy tabular-nums">{ch.member_count}</p>
-                    <p className="text-[10px] font-semibold uppercase text-slate-500">Members</p>
+                    <p className="text-[10px] font-semibold uppercase text-slate-500">{t('ch_members')}</p>
                   </div>
                   <div>
                     <p className="text-base font-bold text-brand-blue tabular-nums">{ch.open_categories_count ?? 0}</p>
-                    <p className="text-[10px] font-semibold uppercase text-slate-500">Open Seats</p>
+                    <p className="text-[10px] font-semibold uppercase text-slate-500">{t('ch_open_seats')}</p>
                   </div>
                   <div>
                     <p className="text-base font-bold text-emerald-700 tabular-nums">{formatINR(ch.business_generated || 0, true)}</p>
-                    <p className="text-[10px] font-semibold uppercase text-slate-500">Closed</p>
+                    <p className="text-[10px] font-semibold uppercase text-slate-500">{t('ch_closed')}</p>
                   </div>
                 </div>
 
                 <div className="mt-4 flex items-center justify-between pt-3 border-t border-surface-border">
                   <span className="flex items-center gap-1 text-xs text-slate-500">
                     <ShieldCheck className="h-3.5 w-3.5 text-brand-blue" />
-                    {ch.enforce_exclusivity ? 'Exclusive seats' : 'Open categories'}
+                    {ch.enforce_exclusivity ? t('chapters_exclusive_seats') : t('chapters_open_cats')}
                   </span>
                   <Link to={`/chapters/${ch.id}`} className="btn-primary px-4 py-2 text-xs">
-                    <Users className="h-3.5 w-3.5" /> View Chapter
+                    <Users className="h-3.5 w-3.5" /> {t('chapters_view_btn')}
                   </Link>
                 </div>
               </div>

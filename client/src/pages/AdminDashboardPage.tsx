@@ -19,6 +19,7 @@ import {
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { api } from '../lib/api';
 import { useAuth } from '../lib/auth';
+import { useLang } from '../lib/i18n';
 import { formatDate, formatDateTime, formatINR, REFERRAL_STATUS_META } from '../lib/format';
 import { AlertBanner, LoadingBlock, Modal, StatusBadge } from '../components/ui';
 
@@ -37,24 +38,25 @@ type AdminTab =
   | 'outbox'
   | 'settings';
 
-const NAV: Array<{ id: AdminTab; label: string; icon: React.ReactNode }> = [
-  { id: 'overview', label: 'Overview & Reports', icon: <BarChart3 className="h-4 w-4" /> },
-  { id: 'users', label: 'Users & Roles', icon: <Users className="h-4 w-4" /> },
-  { id: 'chapters', label: 'Chapters', icon: <Building2 className="h-4 w-4" /> },
-  { id: 'applications', label: 'Applications', icon: <FileText className="h-4 w-4" /> },
-  { id: 'industries', label: 'Industries', icon: <Layers className="h-4 w-4" /> },
-  { id: 'referrals', label: 'Referrals', icon: <Activity className="h-4 w-4" /> },
-  { id: 'events', label: 'Events', icon: <CalendarDays className="h-4 w-4" /> },
-  { id: 'plans', label: 'Membership Plans', icon: <CreditCard className="h-4 w-4" /> },
-  { id: 'payments', label: 'Payments', icon: <CreditCard className="h-4 w-4" /> },
-  { id: 'content', label: 'Content & Broadcast', icon: <Megaphone className="h-4 w-4" /> },
-  { id: 'audit', label: 'Audit Logs', icon: <ShieldCheck className="h-4 w-4" /> },
-  { id: 'outbox', label: 'Email Outbox', icon: <Mail className="h-4 w-4" /> },
-  { id: 'settings', label: 'Settings', icon: <Settings className="h-4 w-4" /> },
+const NAV: Array<{ id: AdminTab; key: string; icon: React.ReactNode }> = [
+  { id: 'overview', key: 'admin_overview', icon: <BarChart3 className="h-4 w-4" /> },
+  { id: 'users', key: 'admin_users', icon: <Users className="h-4 w-4" /> },
+  { id: 'chapters', key: 'admin_chapters', icon: <Building2 className="h-4 w-4" /> },
+  { id: 'applications', key: 'admin_apps', icon: <FileText className="h-4 w-4" /> },
+  { id: 'industries', key: 'admin_industries', icon: <Layers className="h-4 w-4" /> },
+  { id: 'referrals', key: 'admin_referrals', icon: <Activity className="h-4 w-4" /> },
+  { id: 'events', key: 'admin_events', icon: <CalendarDays className="h-4 w-4" /> },
+  { id: 'plans', key: 'admin_plans', icon: <CreditCard className="h-4 w-4" /> },
+  { id: 'payments', key: 'admin_payments', icon: <CreditCard className="h-4 w-4" /> },
+  { id: 'content', key: 'admin_content', icon: <Megaphone className="h-4 w-4" /> },
+  { id: 'audit', key: 'admin_audit', icon: <ShieldCheck className="h-4 w-4" /> },
+  { id: 'outbox', key: 'admin_outbox', icon: <Mail className="h-4 w-4" /> },
+  { id: 'settings', key: 'admin_settings', icon: <Settings className="h-4 w-4" /> },
 ];
 
 export const AdminDashboardPage: React.FC = () => {
   const { user } = useAuth();
+  const { t, tRole, tStatus, tIndustry } = useLang();
   const [searchParams, setSearchParams] = useSearchParams();
   const initialTab = (searchParams.get('tab') as AdminTab) || 'overview';
   const [tab, setTab] = useState<AdminTab>(NAV.some((n) => n.id === initialTab) ? initialTab : 'overview');
@@ -200,10 +202,10 @@ export const AdminDashboardPage: React.FC = () => {
       <div className="bg-navy text-white">
         <div className="mx-auto flex max-w-7xl flex-col justify-between gap-2 px-4 py-6 sm:flex-row sm:items-center sm:px-6 lg:px-8">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-brand-gold">Administration & Governance</p>
-            <h1 className="text-2xl font-extrabold text-white">Tamil Vanigam Admin Console</h1>
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-brand-gold">{t('admin_eyebrow')}</p>
+            <h1 className="text-2xl font-extrabold text-white">{t('admin_title')}</h1>
           </div>
-          <StatusBadge className="border-brand-gold/40 bg-brand-gold/10 text-brand-gold">{user?.role_label}</StatusBadge>
+          <StatusBadge className="border-brand-gold/40 bg-brand-gold/10 text-brand-gold">{tRole(user?.role) || user?.role_label}</StatusBadge>
         </div>
       </div>
 
@@ -220,7 +222,7 @@ export const AdminDashboardPage: React.FC = () => {
                 }`}
               >
                 <span className={tab === item.id ? 'text-brand-gold' : 'text-slate-400'}>{item.icon}</span>
-                {item.label}
+                {t(item.key)}
               </button>
             ))}
           </div>
@@ -316,7 +318,7 @@ export const AdminDashboardPage: React.FC = () => {
                                   }}
                                 >
                                   {['visitor', 'member', 'chapter_leader', 'regional_admin', 'super_admin'].map((r) => (
-                                    <option key={r} value={r}>{r.replace('_', ' ')}</option>
+                                    <option key={r} value={r}>{tRole(r)}</option>
                                   ))}
                                 </select>
                               ) : (
@@ -325,7 +327,7 @@ export const AdminDashboardPage: React.FC = () => {
                             </td>
                             <td className="px-4 py-3">
                               <StatusBadge className={u.is_active ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200'}>
-                                {u.is_active ? 'Active' : 'Suspended'}
+                                {u.is_active ? tStatus('active') : tStatus('suspended')}
                               </StatusBadge>
                             </td>
                             <td className="px-4 py-3 text-right">
@@ -423,10 +425,10 @@ export const AdminDashboardPage: React.FC = () => {
                           </td>
                           <td className="px-4 py-3">
                             <p className="font-semibold text-navy">{a.chapter_name}</p>
-                            <p className="text-slate-500">{a.industry_name} {a.exclusivity_conflict ? '⚠ Conflict' : ''}</p>
+                            <p className="text-slate-500">{tIndustry(a.industry_name)} {a.exclusivity_conflict ? '⚠' : ''}</p>
                           </td>
                           <td className="px-4 py-3">{a.plan_name}<div>{formatINR(a.price_inr)}</div></td>
-                          <td className="px-4 py-3"><StatusBadge>{a.status}</StatusBadge></td>
+                          <td className="px-4 py-3"><StatusBadge>{tStatus(a.status)}</StatusBadge></td>
                           <td className="px-4 py-3 text-right">
                             {['submitted', 'under_review'].includes(a.status) && (
                               <div className="inline-flex gap-1.5">
@@ -441,7 +443,7 @@ export const AdminDashboardPage: React.FC = () => {
                                   }}
                                   className="btn-primary px-2.5 py-1 text-xs"
                                 >
-                                  Approve
+                                  {t('approve')}
                                 </button>
                                 <button
                                   onClick={async () => {
@@ -453,7 +455,7 @@ export const AdminDashboardPage: React.FC = () => {
                                   }}
                                   className="btn-secondary px-2.5 py-1 text-xs text-rose-600"
                                 >
-                                  Reject
+                                  {t('reject')}
                                 </button>
                               </div>
                             )}
@@ -532,7 +534,7 @@ export const AdminDashboardPage: React.FC = () => {
                             <td className="px-4 py-3">{r.prospect_name}<div className="text-slate-500">{r.prospect_company}</div></td>
                             <td className="px-4 py-3 tabular-nums">{formatINR(r.estimated_value)}</td>
                             <td className="px-4 py-3 font-bold text-emerald-700 tabular-nums">{r.actual_value > 0 ? formatINR(r.actual_value) : '—'}</td>
-                            <td className="px-4 py-3"><StatusBadge className={REFERRAL_STATUS_META[r.status]?.className}>{REFERRAL_STATUS_META[r.status]?.label || r.status}</StatusBadge></td>
+                            <td className="px-4 py-3"><StatusBadge className={REFERRAL_STATUS_META[r.status]?.className}>{tStatus(r.status)}</StatusBadge></td>
                           </tr>
                         ))}
                       </tbody>
@@ -604,7 +606,7 @@ export const AdminDashboardPage: React.FC = () => {
                           <td className="px-4 py-3 font-bold text-navy">{p.member_name}<div className="font-normal text-slate-500">{p.member_email}</div></td>
                           <td className="px-4 py-3">{p.plan_name}<div className="font-bold tabular-nums">{formatINR(p.amount_inr)}</div></td>
                           <td className="px-4 py-3 font-mono">{p.reference_no || '—'}</td>
-                          <td className="px-4 py-3"><StatusBadge>{p.status.replace('_', ' ')}</StatusBadge></td>
+                          <td className="px-4 py-3"><StatusBadge>{tStatus(p.status)}</StatusBadge></td>
                           <td className="px-4 py-3 text-right">
                             {isSuper && p.status === 'pending_confirmation' && (
                               <button
@@ -727,7 +729,7 @@ export const AdminDashboardPage: React.FC = () => {
                               <div className="flex items-center gap-1.5">
                                 <StatusBadge className="bg-slate-100 text-slate-600 border-slate-200">{em.provider || 'local_outbox'}</StatusBadge>
                                 <StatusBadge className={em.status === 'sent' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : em.status === 'failed' ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-amber-50 text-amber-800 border-amber-200'}>
-                                  {em.status}
+                                  {tStatus(em.status)}
                                 </StatusBadge>
                               </div>
                             </div>

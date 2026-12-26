@@ -74,7 +74,7 @@ export const ProfileCheckCard: React.FC<{ onJumpProfile?: () => void; compact?: 
         <div className={`h-full transition-all duration-300 ${barColor}`} style={{ width: `${data.score}%` }} />
       </div>
       <p className="mt-1.5 text-[11px] font-medium text-slate-500">
-        {data.passed_count} / {data.total_count} checks passed
+        {data.passed_count} / {data.total_count} {t('pc_passed_suffix')}
       </p>
 
       <div className={`mt-5 grid gap-3 ${compact ? 'sm:grid-cols-2 lg:grid-cols-3' : 'md:grid-cols-2'}`}>

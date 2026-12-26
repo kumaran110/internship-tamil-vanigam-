@@ -3,11 +3,13 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { CheckCircle2, MailCheck, RefreshCw, ShieldCheck } from 'lucide-react';
 import { api } from '../lib/api';
 import { useAuth } from '../lib/auth';
+import { useLang } from '../lib/i18n';
 import { AlertBanner, LoadingBlock } from '../components/ui';
 
 export const VerifyEmailPage: React.FC = () => {
   const [params] = useSearchParams();
   const { user, refreshUser } = useAuth();
+  const { t } = useLang();
   const token = params.get('token') || '';
 
   const [state, setState] = useState<'idle' | 'loading' | 'success' | 'error'>(token ? 'loading' : 'idle');
@@ -92,11 +94,11 @@ export const VerifyEmailPage: React.FC = () => {
               {alreadyVerified ? <CheckCircle2 className="h-6 w-6 text-emerald-400" /> : <MailCheck className="h-6 w-6" />}
             </span>
             <h1 className="mt-4 text-2xl font-extrabold text-navy">
-              {alreadyVerified ? 'Email Verified' : 'Verify Your Email'}
+              {alreadyVerified ? t('verify_done_title') : t('verify_title')}
             </h1>
             <p className="mt-1 text-sm text-slate-500">
               {alreadyVerified
-                ? 'Your account email is confirmed and protected.'
+                ? t('verify_done_sub')
                 : user
                   ? `Enter the 6-digit code sent to ${user.email}`
                   : 'Click the verification link in your inbox or sign in to enter your 6-digit code.'}
@@ -124,7 +126,7 @@ export const VerifyEmailPage: React.FC = () => {
             {!alreadyVerified && user && state !== 'loading' && (
               <form onSubmit={handleOtpSubmit} className="space-y-4">
                 <div>
-                  <label className="label-field">6-Digit Verification Code</label>
+                  <label className="label-field">{t('verify_otp_label')}</label>
                   <input
                     required
                     inputMode="numeric"
@@ -137,7 +139,7 @@ export const VerifyEmailPage: React.FC = () => {
                   />
                 </div>
                 <button type="submit" disabled={submitting || otp.length !== 6} className="btn-primary w-full py-2.5">
-                  <ShieldCheck className="h-4 w-4" /> Verify Email
+                  <ShieldCheck className="h-4 w-4" /> {t('verify_btn')}
                 </button>
                 <button
                   type="button"
@@ -146,14 +148,14 @@ export const VerifyEmailPage: React.FC = () => {
                   className="btn-secondary w-full text-xs"
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
-                  {cooldown > 0 ? `Resend available in ${cooldown}s` : 'Resend Verification Email / Code'}
+                  {cooldown > 0 ? `${cooldown}s` : t('verify_resend')}
                 </button>
               </form>
             )}
 
             {alreadyVerified && (
               <Link to="/dashboard" className="btn-primary w-full">
-                Continue to Dashboard
+                {t('verify_continue')}
               </Link>
             )}
 

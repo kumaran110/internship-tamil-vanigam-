@@ -53,7 +53,7 @@ export const LoginPage: React.FC = () => {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="label-field">Email Address</label>
+              <label className="label-field">{t('email')}</label>
               <input
                 type="email"
                 required
@@ -65,9 +65,9 @@ export const LoginPage: React.FC = () => {
             </div>
             <div>
               <div className="flex items-center justify-between">
-                <label className="label-field">Password</label>
+                <label className="label-field">{t('password')}</label>
                 <Link to="/forgot-password" className="text-xs font-semibold text-brand-blue hover:underline">
-                  Forgot password?
+                  {t('login_forgot')}
                 </Link>
               </div>
               <input
@@ -80,14 +80,14 @@ export const LoginPage: React.FC = () => {
               />
             </div>
             <button type="submit" disabled={loading} className="btn-primary w-full py-3">
-              <LogIn className="h-4 w-4" /> {loading ? 'Signing in...' : 'Sign In'}
+              <LogIn className="h-4 w-4" /> {loading ? t('login_signing_in') : t('nav_signin')}
             </button>
           </form>
 
           <p className="mt-6 text-center text-sm text-slate-600">
-            New to Tamil Vanigam?{' '}
+            {t('login_new')}{' '}
             <Link to="/register" className="font-semibold text-brand-blue hover:underline">
-              Create an account
+              {t('login_create')}
             </Link>
           </p>
         </div>
@@ -95,10 +95,10 @@ export const LoginPage: React.FC = () => {
         {/* Demo Account Quick Fill */}
         <div className="rounded-2xl border border-navy/10 bg-navy p-7 text-white lg:col-span-2">
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand-gold">
-            <ShieldCheck className="h-4 w-4" /> Demo Sandbox Accounts
+            <ShieldCheck className="h-4 w-4" /> {t('login_demo_title')}
           </div>
           <p className="mt-2 text-xs leading-relaxed text-slate-300">
-            Select any seeded role below to explore end-to-end RBAC features. Shared demo password:{' '}
+            {t('login_demo_desc')}{' '}
             <code className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-brand-gold">Demo@2026!</code>
           </p>
           <div className="mt-4 space-y-2">

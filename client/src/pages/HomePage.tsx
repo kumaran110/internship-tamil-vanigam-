@@ -40,7 +40,7 @@ const ICON_MAP: Record<string, React.ReactNode> = {
 };
 
 export const HomePage: React.FC = () => {
-  const { t } = useLang();
+  const { t, tIndustry, tDay } = useLang();
   const [stats, setStats] = useState<PlatformStats | null>(null);
   const [industries, setIndustries] = useState<Industry[]>([]);
   const [chapters, setChapters] = useState<Chapter[]>([]);
@@ -122,13 +122,13 @@ export const HomePage: React.FC = () => {
             {
               label: t('stat_referrals'),
               value: stats ? String(stats.referrals_exchanged) : '...',
-              sub: stats ? `${stats.conversion_rate}% conversion` : t('waking_server'),
+              sub: stats ? `${stats.conversion_rate}% ${t('stat_conversion')}` : t('waking_server'),
               icon: <ArrowRight className="h-5 w-5 text-brand-blue" />,
             },
             {
               label: t('stat_business'),
               value: stats ? formatINR(stats.closed_business_value, true) : '...',
-              sub: stats ? `Pipeline: ${formatINR(stats.pipeline_value, true)}` : t('loading'),
+              sub: stats ? `${t('stat_pipeline')}: ${formatINR(stats.pipeline_value, true)}` : t('loading'),
               icon: <TrendingUp className="h-5 w-5 text-brand-gold-dark" />,
             },
           ].map((item) => (
@@ -200,7 +200,7 @@ export const HomePage: React.FC = () => {
                 <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-blue-light text-brand-blue transition-colors group-hover:bg-navy group-hover:text-brand-gold">
                   {ICON_MAP[ind.icon || 'Briefcase'] || <Briefcase className="h-5 w-5" />}
                 </div>
-                <h3 className="mt-4 text-sm font-bold text-navy">{ind.name}</h3>
+                <h3 className="mt-4 text-sm font-bold text-navy">{tIndustry(ind.name)}</h3>
                 <p className="mt-1 flex-1 text-xs text-slate-500 line-clamp-2">{ind.description}</p>
                 <span className="mt-3 text-[11px] font-semibold text-brand-blue">
                   {ind.member_count ?? 0} {t('cat_profiles')} →
@@ -229,14 +229,14 @@ export const HomePage: React.FC = () => {
             <div key={ch.id} className="card-hover flex flex-col p-6">
               <div className="flex items-center justify-between gap-2">
                 <StatusBadge className="bg-navy-50 text-navy border-navy-100">{ch.code}</StatusBadge>
-                <span className="text-xs font-medium text-slate-500">{ch.meeting_format}</span>
+                <span className="text-xs font-medium text-slate-500">{tDay(ch.meeting_format)}</span>
               </div>
               <h3 className="mt-4 text-lg font-bold text-navy">{ch.name}</h3>
               <p className="mt-1 flex items-center gap-1.5 text-xs text-slate-500">
                 <MapPin className="h-3.5 w-3.5 text-brand-blue" /> {ch.city}, {ch.country}
               </p>
               <p className="mt-2 flex items-center gap-1.5 text-xs text-slate-600">
-                <CalendarDays className="h-3.5 w-3.5 text-brand-gold-dark" /> {ch.meeting_day} · {ch.meeting_time}
+                <CalendarDays className="h-3.5 w-3.5 text-brand-gold-dark" /> {tDay(ch.meeting_day)} · {ch.meeting_time}
               </p>
               <div className="mt-5 grid grid-cols-2 gap-3 rounded-lg bg-surface-light p-3 text-center">
                 <div>
@@ -318,8 +318,8 @@ export const HomePage: React.FC = () => {
               </div>
               <div className="flex flex-1 flex-col p-6">
                 <div className="flex items-center justify-between text-xs font-semibold">
-                  <span className="text-brand-blue">{st.industry_name}</span>
-                  <span className="text-emerald-700 tabular-nums">{formatINR(st.impact_value, true)} impact</span>
+                  <span className="text-brand-blue">{tIndustry(st.industry_name)}</span>
+                  <span className="text-emerald-700 tabular-nums">{formatINR(st.impact_value, true)} {t('impact_label')}</span>
                 </div>
                 <h3 className="mt-2.5 text-base font-bold text-navy group-hover:text-brand-blue">{st.title}</h3>
                 <p className="mt-2 flex-1 text-sm text-slate-600 line-clamp-3">{st.summary}</p>
